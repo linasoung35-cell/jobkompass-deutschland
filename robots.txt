@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jobkompass-deutschland.netlify.app/sitemap.xml
+Sitemap: https://jobkompass-deutschland.web.app/sitemap.xml
