@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function isAdmin(){return request.auth != null && request.auth.token.email == "lina.soung35@gmail.com" && request.auth.token.email_verified == true;}
+  match /jobs/{jobId} {
+   allow get, list: if isAdmin() || resource.data.status == "published";
+   allow create, delete: if isAdmin();
+   allow update: if isAdmin() || (resource.data.status == "published" && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["views","updatedAt"]) && request.resource.data.views is int && request.resource.data.views == resource.data.views + 1 && request.resource.data.updatedAt == request.time);
+  }
+  match /{document=**} {allow read, write: if false;}
+ }
+}
