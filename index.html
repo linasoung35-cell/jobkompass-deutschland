@@ -33,6 +33,7 @@
     <nav aria-label="Hauptnavigation">
       <a href="#stellenangebote">Stellenangebote</a>
       <a href="#so-funktionierts">So funktioniert's</a>
+      <a href="./admin.html">Admin</a>
     </nav>
   </header>
 
@@ -62,8 +63,9 @@
     <section id="stellenangebote" class="content-section">
       <div class="section-heading">
         <div><p class="eyebrow">DEIN NÄCHSTER SCHRITT</p><h2>Aktuelle Stellenangebote</h2></div>
-        <span class="result-count" id="resultCount">0 Stellenangebote</span>
+        <span class="result-count" id="resultCount">Stellenangebote werden geladen …</span>
       </div>
+      <p id="loadMessage" class="notice" role="status" aria-live="polite"></p>
       <div class="empty-state" id="emptyState">
         <div class="empty-icon" aria-hidden="true">⌕</div>
         <h3>Hier entstehen neue Möglichkeiten.</h3>
@@ -88,6 +90,6 @@
     <p>© <span id="year"></span> JobKompass Deutschland</p>
     <p class="footer-note">Ein unabhängiges Stellenportal.</p>
   </footer>
-  <script src="./app.js" defer></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
