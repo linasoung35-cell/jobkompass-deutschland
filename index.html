@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a43">
+  <title>JobKompass Deutschland – Stellenangebote finden</title>
+  <meta name="description" content="JobKompass Deutschland: Entdecke Stellenangebote in ganz Deutschland. Finde passende Jobs nach Stichwort, Arbeitsort und Beschäftigungsart.">
+  <link rel="canonical" href="https://jobkompass-deutschland.netlify.app/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="JobKompass Deutschland">
+  <meta property="og:description" content="Dein Weg zum passenden Job in Deutschland.">
+  <meta property="og:url" content="https://jobkompass-deutschland.netlify.app/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "JobKompass Deutschland",
+    "url": "https://jobkompass-deutschland.netlify.app/",
+    "inLanguage": "de-DE",
+    "description": "Stellenangebote in ganz Deutschland finden."
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="JobKompass Deutschland Startseite">
+      <span class="brand-mark" aria-hidden="true">JK</span>
+      <span>JobKompass <strong>Deutschland</strong></span>
+    </a>
+    <nav aria-label="Hauptnavigation">
+      <a href="#stellenangebote">Stellenangebote</a>
+      <a href="#so-funktionierts">So funktioniert's</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-inner">
+        <p class="eyebrow">JOBS IN GANZ DEUTSCHLAND</p>
+        <h1>Finde den Job,<br><span>der zu dir passt.</span></h1>
+        <p class="hero-copy">Entdecke berufliche Möglichkeiten und finde deinen nächsten Schritt – einfach, übersichtlich und deutschlandweit.</p>
+        <a class="primary-button" href="#stellenangebote">Stellenangebote entdecken <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="hero-decoration" aria-hidden="true"><div class="compass">✳</div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div></div>
+    </section>
+
+    <section class="search-panel" aria-label="Stellenangebote suchen">
+      <div class="search-field">
+        <label for="keyword">Was suchst du?</label>
+        <input id="keyword" type="search" placeholder="Berufsbezeichnung oder Stichwort">
+      </div>
+      <div class="search-field">
+        <label for="place">Wo möchtest du arbeiten?</label>
+        <input id="place" type="search" placeholder="Ort oder deutschlandweit">
+      </div>
+      <button id="searchButton" class="search-button" type="button">Jobs suchen</button>
+    </section>
+
+    <section id="stellenangebote" class="content-section">
+      <div class="section-heading">
+        <div><p class="eyebrow">DEIN NÄCHSTER SCHRITT</p><h2>Aktuelle Stellenangebote</h2></div>
+        <span class="result-count" id="resultCount">0 Stellenangebote</span>
+      </div>
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon" aria-hidden="true">⌕</div>
+        <h3>Hier entstehen neue Möglichkeiten.</h3>
+        <p>Aktuell sind noch keine Stellenangebote veröffentlicht. Schau bald wieder vorbei.</p>
+      </div>
+      <div id="jobList" class="job-list" aria-live="polite"></div>
+    </section>
+
+    <section id="so-funktionierts" class="how-section">
+      <p class="eyebrow">ÜBERSICHTLICH ZUM ZIEL</p>
+      <h2>Dein Weg zum neuen Job</h2>
+      <div class="steps">
+        <article><span>01</span><h3>Entdecken</h3><p>Durchsuche Stellenangebote und finde interessante Möglichkeiten.</p></article>
+        <article><span>02</span><h3>Vergleichen</h3><p>Prüfe Aufgaben, Arbeitsort und die wichtigsten Jobdetails.</p></article>
+        <article><span>03</span><h3> Bewerben</h3><p>Nutze den Bewerbungsweg, der in der jeweiligen Anzeige angegeben ist.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand brand-footer" href="/"><span class="brand-mark">JK</span><span>JobKompass <strong>Deutschland</strong></span></a>
+    <p>© <span id="year"></span> JobKompass Deutschland</p>
+    <p class="footer-note">Ein unabhängiges Stellenportal.</p>
+  </footer>
+  <script src="/app.js" defer></script>
+</body>
+</html>
