@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jobkompass-deutschland.web.app/sitemap.xml
+Sitemap: https://linasoung35-cell.github.io/jobkompass-deutschland/sitemap.xml
