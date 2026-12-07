@@ -1,17 +1,39 @@
 # JobKompass Deutschland
 
-Ein deutschsprachiges, mobilfreundliches Grundgerüst für ein unabhängiges Stellenportal.
+Ein deutschsprachiges, mobilfreundliches Stellenportal für die Suche nach Jobs in ganz Deutschland.
 
-## Enthalten
-- Responsive Startseite mit Suchfeldern und leerem Veröffentlichungsbereich
-- Deutsche Seitentitel und Beschreibung, Open-Graph-Metadaten
-- Schema.org-WebSite-Daten
-- `robots.txt` und `sitemap.xml`
-- Sicherheits-Header
-- Firebase Hosting-Konfiguration in `firebase.json`
+## Bereits im Repository enthalten
 
-## Noch nicht eingerichtet
-Diese Version enthält noch **keine** produktive Anzeigenverwaltung, Admin-Anmeldung, Bewerbungsdatenbank oder persistenten, individuellen Besucherzähler. Die Stellenliste bleibt deshalb leer, bis eine sichere Datenbank und ein geschützter Verwaltungszugang eingerichtet sind. Es werden keine Beispielstellen oder Besucherzahlen erfunden.
+- Responsive Startseite mit Stichwort- und Ortssuche
+- Anzeige veröffentlichter Stellenangebote aus Firebase Firestore
+- Bewerbungslink je Stellenangebot
+- Besucherzähler je Stellenangebot
+- Geschützter Adminbereich unter `/admin.html`
+- Stellenangebote erstellen, bearbeiten, als Entwurf speichern, veröffentlichen und löschen
+- Anzeige der Besucherzahlen in der Stellenverwaltung
+- Google- und Bing-Verifizierungs-Metadaten
+- Sitemap, Robots-Datei und strukturierte WebSite-Daten
+- Firestore-Sicherheitsregeln: öffentliche Leserechte nur für veröffentlichte Stellen; Verwaltungszugriff nur für das bestätigte Administratorkonto
 
-## Hosting
-Vorgesehen ist Firebase Hosting unter `https://jobkompass-deutschland.web.app/`. Das Firebase-Projekt ist im kostenlosen Spark-Tarif. Die Hosting-Konfiguration ist vorbereitet; die erste Bereitstellung und die sichere GitHub-Automatisierung benötigen noch eine einmalige Firebase-Autorisierung.
+## Administratorzugang
+
+Freigeschaltete Administrator-Adresse: **lina.soung38@gmail.com**
+
+Der Zugang wird im Adminbereich eingerichtet. Dazu muss in Firebase Authentication die Anmeldung mit E-Mail/Passwort aktiviert sein. Bei der ersten Registrierung wird eine Bestätigungs-E-Mail versendet. Nach Bestätigung kann sich das Administratorkonto anmelden.
+
+Das Passwort wird nicht im Repository gespeichert und darf nicht öffentlich weitergegeben werden.
+
+## Firebase-Einrichtung und Veröffentlichung
+
+Das Projekt verwendet die Firebase-Konfiguration des Projekts `jobkompass-deutschland`.
+
+Für den produktiven Betrieb müssen in Firebase eingerichtet sein:
+1. Firebase Authentication mit aktivierter E-Mail/Passwort-Anmeldung.
+2. Eine Cloud-Firestore-Datenbank.
+3. Die Sicherheitsregeln aus `firestore.rules`.
+
+Die GitHub-Actions-Automatisierung veröffentlicht Hosting und Firestore-Regeln bei Änderungen am Branch `main`. Dafür muss in den GitHub-Repository-Secrets der gültige Firebase-Service-Account-Schlüssel unter dem Namen `FIREBASE_SERVICE_ACCOUNT_JOBKOMPASS_DEUTSCHLAND` hinterlegt sein.
+
+**Wichtig:** Solange diese Firebase-Autorisierung fehlt oder ungültig ist, kann der automatische Firebase-Deploy nicht erfolgreich abgeschlossen werden. Ein Commit in GitHub bedeutet noch nicht, dass die Änderung auf der öffentlichen Website live ist.
+
+Vorgesehene Website-Adresse: https://jobkompass-deutschland.web.app/
