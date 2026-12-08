@@ -35,6 +35,7 @@
     <nav aria-label="Hauptnavigation">
       <a href="#stellenangebote">Stellenangebote</a>
       <a href="#so-funktionierts">So funktioniert's</a>
+      <a href="#stellenanzeige-aufgeben">Stellenanzeige aufgeben</a>
       <a href="./admin.html">Admin</a>
     </nav>
   </header>
@@ -60,6 +61,29 @@
         <input id="place" type="search" placeholder="Ort oder deutschlandweit">
       </div>
       <button id="searchButton" class="search-button" type="button">Jobs suchen</button>
+    </section>
+
+    <section id="stellenanzeige-aufgeben" class="submit-section">
+      <div class="submit-intro"><p class="eyebrow">FÜR ARBEITGEBER</p><h2>Stellenanzeige aufgeben</h2><p>Reichen Sie Ihr Stellenangebot kostenlos ein. Nach einer Prüfung durch die Redaktion kann es auf JobKompass Deutschland veröffentlicht werden.</p></div>
+      <form id="submissionForm" class="submission-form">
+        <div class="form-grid">
+          <div><label for="submitTitle">Stellentitel *</label><input id="submitTitle" maxlength="120" required></div>
+          <div><label for="submitCompany">Unternehmen / Auftraggeber *</label><input id="submitCompany" maxlength="120" required></div>
+          <div><label for="submitLocation">Arbeitsort *</label><input id="submitLocation" maxlength="120" placeholder="z. B. deutschlandweit" required></div>
+          <div><label for="submitType">Beschäftigungsart *</label><input id="submitType" maxlength="80" placeholder="Minijob, Teilzeit, Vollzeit …" required></div>
+          <div><label for="submitWorkMode">Arbeitsmodell</label><input id="submitWorkMode" maxlength="80" placeholder="z. B. 100 % Homeoffice"></div>
+          <div><label for="submitSalary">Vergütung</label><input id="submitSalary" maxlength="120"></div>
+        </div>
+        <label for="submitDescription">Aufgaben und Anforderungen *</label><textarea id="submitDescription" rows="6" maxlength="6000" required></textarea>
+        <label for="submitApplyUrl">Bewerbungslink (optional)</label><input id="submitApplyUrl" type="url" placeholder="https://…">
+        <div class="form-grid">
+          <div><label for="submitContact">Ansprechpartner *</label><input id="submitContact" maxlength="100" required></div>
+          <div><label for="submitEmail">Kontakt-E-Mail *</label><input id="submitEmail" type="email" maxlength="160" required></div>
+        </div>
+        <label class="consent"><input id="submitConsent" type="checkbox" required> Ich bestätige, dass ich zur Veröffentlichung dieser Stellenanzeige berechtigt bin und die Angaben korrekt sind.</label>
+        <button class="primary-button" type="submit" id="submitJobButton">Stellenangebot zur Prüfung einreichen</button>
+        <p id="submissionMessage" class="notice" role="status" aria-live="polite"></p>
+      </form>
     </section>
 
     <section id="stellenangebote" class="content-section">
