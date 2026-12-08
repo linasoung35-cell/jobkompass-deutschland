@@ -32,3 +32,5 @@
 .consent{display:flex;align-items:flex-start;gap:9px;font-weight:500!important}.consent input{margin-top:5px}
 .submission-form button:disabled{opacity:.6;cursor:wait}
 @media(max-width:760px){.submit-section{margin:0 15px 60px;padding:22px 17px}.form-grid{grid-template-columns:1fr}}
+
+.job-date{margin:2px 0 0;color:var(--muted);font-size:12px}
