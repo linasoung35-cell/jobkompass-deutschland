@@ -2,9 +2,28 @@ rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
   function isAdmin(){return request.auth != null && request.auth.token.email == "lina.soung38@gmail.com" && request.auth.token.email_verified == true;}
+  function validPublicSubmission(){
+   return request.resource.data.keys().hasAll(["title","company","location","type","workMode","salary","description","applyUrl","contactName","contactEmail","status","views","createdAt","updatedAt"])
+    && request.resource.data.keys().hasOnly(["title","company","location","type","workMode","salary","description","applyUrl","contactName","contactEmail","status","views","createdAt","updatedAt"])
+    && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120
+    && request.resource.data.company is string && request.resource.data.company.size() > 0 && request.resource.data.company.size() <= 120
+    && request.resource.data.location is string && request.resource.data.location.size() > 0 && request.resource.data.location.size() <= 120
+    && request.resource.data.type is string && request.resource.data.type.size() > 0 && request.resource.data.type.size() <= 80
+    && request.resource.data.workMode is string && request.resource.data.workMode.size() <= 80
+    && request.resource.data.salary is string && request.resource.data.salary.size() <= 120
+    && request.resource.data.description is string && request.resource.data.description.size() > 0 && request.resource.data.description.size() <= 6000
+    && request.resource.data.applyUrl is string && request.resource.data.applyUrl.size() <= 2048
+    && request.resource.data.contactName is string && request.resource.data.contactName.size() > 0 && request.resource.data.contactName.size() <= 100
+    && request.resource.data.contactEmail is string && request.resource.data.contactEmail.size() > 3 && request.resource.data.contactEmail.size() <= 160
+    && request.resource.data.status == "pending_review"
+    && request.resource.data.views == 0
+    && request.resource.data.createdAt == request.time
+    && request.resource.data.updatedAt == request.time;
+  }
   match /jobs/{jobId} {
    allow get, list: if isAdmin() || resource.data.status == "published";
-   allow create, delete: if isAdmin();
+   allow create: if isAdmin() || validPublicSubmission();
+   allow delete: if isAdmin();
    allow update: if isAdmin() || (resource.data.status == "published" && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["views","updatedAt"]) && request.resource.data.views is int && request.resource.data.views == resource.data.views + 1 && request.resource.data.updatedAt == request.time);
   }
   match /{document=**} {allow read, write: if false;}
