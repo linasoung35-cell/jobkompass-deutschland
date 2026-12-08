@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, collection, getDocs, query, where, doc, updateDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, getDocs, query, where, doc, updateDoc, increment, serverTimestamp, addDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const app = initializeApp({apiKey:"AIzaSyCNlW--QdUQRqKOV1lvR88mZYzqYo_Vv8A",authDomain:"jobkompass-deutschland.firebaseapp.com",projectId:"jobkompass-deutschland",storageBucket:"jobkompass-deutschland.firebasestorage.app",messagingSenderId:"809458929333",appId:"1:809458929333:web:21413e223eaa521499f8fc"});
 const db=getFirestore(app), $=id=>document.getElementById(id);
 if($("year")) $("year").textContent=new Date().getFullYear();
@@ -29,3 +29,25 @@ async function load(){try{$("loadMessage").textContent="Stellenangebote werden g
 $("searchButton")?.addEventListener("click",render);
 ["keyword","place"].forEach(id=>$(id)?.addEventListener("keydown",e=>{if(e.key==="Enter")render()}));
 load();
+const submissionForm=$("submissionForm");
+submissionForm?.addEventListener("submit",async e=>{
+ e.preventDefault();
+ const button=$("submitJobButton"),message=$("submissionMessage");
+ const val=id=>$(id).value.trim();
+ const applyUrl=val("submitApplyUrl");
+ if(applyUrl && !/^https:\/\//i.test(applyUrl)){message.textContent="Bitte einen gültigen HTTPS-Bewerbungslink eingeben.";return}
+ button.disabled=true;message.textContent="Ihre Anzeige wird übermittelt …";
+ try{
+  await addDoc(collection(db,"jobs"),{
+   title:val("submitTitle"),company:val("submitCompany"),location:val("submitLocation"),
+   type:val("submitType"),workMode:val("submitWorkMode"),salary:val("submitSalary"),
+   description:val("submitDescription"),applyUrl,contactName:val("submitContact"),
+   contactEmail:val("submitEmail"),status:"pending_review",views:0,
+   createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+  });
+  submissionForm.reset();
+  message.textContent="Vielen Dank! Ihre Stellenanzeige wurde zur Prüfung eingereicht. Sie wird erst nach Freigabe veröffentlicht.";
+ }catch(err){
+  console.error(err);message.textContent="Die Übermittlung ist gerade fehlgeschlagen. Bitte versuchen Sie es später erneut.";
+ }finally{button.disabled=false}
+});
