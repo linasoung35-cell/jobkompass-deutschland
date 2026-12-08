@@ -18,6 +18,11 @@ jobs:
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JOBKOMPASS_DEUTSCHLAND }}
 
+      - name: Show authenticated Google principal
+        run: |
+          echo "Authenticated Google account:"
+          gcloud auth list --filter=status:ACTIVE --format="value(account)"
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
