@@ -22,7 +22,7 @@ function render(){
   const more=document.createElement("button"); more.className="text-button"; more.textContent="Details anzeigen";
   more.onclick=async()=>{const open=desc.hidden;desc.hidden=!open;more.textContent=open?"Details schließen":"Details anzeigen";if(open&&!sessionStorage.getItem("job-view-"+j.id)){sessionStorage.setItem("job-view-"+j.id,"1");try{await updateDoc(doc(db,"jobs",j.id),{views:increment(1),updatedAt:serverTimestamp()});j.views=(j.views||0)+1;count.textContent="◉ "+j.views+" Aufrufe"}catch(e){console.warn("Zähler konnte nicht aktualisiert werden",e)}}};
   actions.append(more);
-  if(j.applyUrl){const link=document.createElement("a");link.className="apply-button";link.href=j.applyUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Jetzt bewerben";actions.append(link)}
+  const apply=document.createElement(j.applyUrl||j.contactEmail?"a":"button");apply.className="apply-button";apply.textContent="Jetzt bewerben";if(j.applyUrl){apply.href=j.applyUrl;apply.target="_blank";apply.rel="noopener noreferrer"}else if(j.contactEmail){apply.href="mailto:"+j.contactEmail+"?subject="+encodeURIComponent("Bewerbung: "+(j.title||"Stellenangebot"))}else{apply.type="button";apply.disabled=true;apply.title="Für diese Anzeige ist noch kein Bewerbungsweg hinterlegt.";apply.textContent="Bewerbungsweg folgt"}actions.append(apply);
   card.append(head,meta); if(date.textContent)card.append(date); if(j.salary){const salary=document.createElement("p");salary.className="job-salary";salary.textContent=j.salary;card.append(salary)} card.append(desc,actions);$("jobList").append(card);
  }
 }
