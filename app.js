@@ -22,8 +22,33 @@ function render(){
   const more=document.createElement("button"); more.className="text-button"; more.textContent="Details anzeigen";
   more.onclick=async()=>{const open=desc.hidden;desc.hidden=!open;more.textContent=open?"Details schließen":"Details anzeigen";if(open&&!sessionStorage.getItem("job-view-"+j.id)){sessionStorage.setItem("job-view-"+j.id,"1");try{await updateDoc(doc(db,"jobs",j.id),{views:increment(1),updatedAt:serverTimestamp()});j.views=(j.views||0)+1;count.textContent="◉ "+j.views+" Aufrufe"}catch(e){console.warn("Zähler konnte nicht aktualisiert werden",e)}}};
   actions.append(more);
-  const apply=document.createElement("a");apply.className="apply-button";apply.textContent="Jetzt bewerben";apply.href="./bewerbung.html?stelle="+encodeURIComponent(j.id);actions.append(apply);
-  card.append(head,meta); if(date.textContent)card.append(date); if(j.salary){const salary=document.createElement("p");salary.className="job-salary";salary.textContent=j.salary;card.append(salary)} card.append(desc,actions);$("jobList").append(card);
+  const apply=document.createElement("button");apply.type="button";apply.className="apply-button";apply.textContent="Jetzt bewerben";
+  const applicationForm=document.createElement("form");applicationForm.className="application-inline-form";applicationForm.hidden=true;
+  const makeField=(labelText,tag,type,placeholder,maxLength)=>{const wrap=document.createElement("div"),label=document.createElement("label"),field=document.createElement(tag);label.textContent=labelText;field.required=true;field.maxLength=maxLength;if(type)field.type=type;if(placeholder)field.placeholder=placeholder;wrap.append(label,field);applicationForm.append(wrap);return field};
+  const applicantName=makeField("Ihr Name *","input","text","Vor- und Nachname",160);
+  const applicantEmail=makeField("Ihre E-Mail-Adresse *","input","email","name@beispiel.de",254);
+  const applicantMessage=makeField("Ihre Nachricht *","textarea",null,"Schreiben Sie hier Ihre Nachricht oder Bewerbung …",5000);
+  const consentWrap=document.createElement("label");consentWrap.className="consent";
+  const consent=document.createElement("input");consent.type="checkbox";consent.required=true;
+  consentWrap.append(consent,document.createTextNode("Ich bin damit einverstanden, dass meine Angaben zur Bearbeitung der Bewerbung gespeichert und übermittelt werden."));
+  const send=document.createElement("button");send.type="submit";send.className="primary-button";send.textContent="Nachricht senden";
+  const status=document.createElement("p");status.className="notice";status.setAttribute("role","status");status.setAttribute("aria-live","polite");
+  applicationForm.append(consentWrap,send,status);
+  apply.onclick=()=>{applicationForm.hidden=!applicationForm.hidden;apply.textContent=applicationForm.hidden?"Jetzt bewerben":"Formular schließen";if(!applicationForm.hidden)applicationForm.scrollIntoView({behavior:"smooth",block:"nearest"})};
+  applicationForm.addEventListener("submit",async e=>{
+   e.preventDefault();if(!consent.checked){status.textContent="Bitte bestätige die Einwilligung.";return}
+   const name=applicantName.value.trim(),email=applicantEmail.value.trim(),message=applicantMessage.value.trim();
+   send.disabled=true;status.textContent="Bewerbung wird übermittelt …";
+   try{
+    await addDoc(collection(db,"applications"),{jobId:j.id,jobTitle:j.title||"Stellenangebot",applicantName:name,applicantEmail:email,phone:"",message,createdAt:serverTimestamp()});
+    let emailSent=false;
+    try{const response=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({access_key:"22d33330-6e1b-4706-920c-6ae9ef01c109",subject:"Neue Bewerbung über JobKompass – "+(j.title||"Stellenangebot"),from_name:"JobKompass Deutschland",name,email,job_title:j.title||"Stellenangebot",job_id:j.id,message,botcheck:""})});const result=await response.json();emailSent=response.ok&&result.success===true}catch(err){emailSent=false}
+    applicationForm.reset();status.textContent=emailSent?"Vielen Dank! Deine Bewerbung wurde gespeichert und per E-Mail weitergeleitet.":"Deine Bewerbung wurde gespeichert. Die E-Mail-Benachrichtigung konnte gerade nicht versendet werden.";
+   }catch(err){console.error(err);status.textContent="Die Bewerbung konnte nicht gespeichert werden. Bitte versuche es später erneut."}
+   finally{send.disabled=false}
+  });
+  actions.append(apply);
+  card.append(head,meta); if(date.textContent)card.append(date); if(j.salary){const salary=document.createElement("p");salary.className="job-salary";salary.textContent=j.salary;card.append(salary)} card.append(desc,actions,applicationForm);$("jobList").append(card);
  }
 }
 async function load(){try{$("loadMessage").textContent="Stellenangebote werden geladen …";const snap=await getDocs(query(collection(db,"jobs"),where("status","==","published")));jobs=snap.docs.map(d=>({id:d.id,...d.data()}));jobs.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));$("loadMessage").textContent="";render()}catch(e){console.error(e);$("loadMessage").textContent="Stellenangebote können gerade nicht geladen werden. Bitte später erneut versuchen."}}
