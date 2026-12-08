@@ -22,7 +22,7 @@ function render(){
   const more=document.createElement("button"); more.className="text-button"; more.textContent="Details anzeigen";
   more.onclick=async()=>{const open=desc.hidden;desc.hidden=!open;more.textContent=open?"Details schließen":"Details anzeigen";if(open&&!sessionStorage.getItem("job-view-"+j.id)){sessionStorage.setItem("job-view-"+j.id,"1");try{await updateDoc(doc(db,"jobs",j.id),{views:increment(1),updatedAt:serverTimestamp()});j.views=(j.views||0)+1;count.textContent="◉ "+j.views+" Aufrufe"}catch(e){console.warn("Zähler konnte nicht aktualisiert werden",e)}}};
   actions.append(more);
-  const applicationEmail="lina.soung35@gmail.com";const apply=document.createElement("a");apply.className="apply-button";apply.textContent="Jetzt per E-Mail bewerben";const mailSubject="Bewerbung: "+(j.title||"Stellenangebot");const mailBody="Guten Tag,\n\nich interessiere mich für die Stelle: "+(j.title||"Stellenangebot")+".\n\nMeine kurze Vorstellung und Kontaktdaten:\n\nMit freundlichen Grüßen";apply.href="https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(applicationEmail)+"&su="+encodeURIComponent(mailSubject)+"&body="+encodeURIComponent(mailBody);apply.target="_blank";apply.rel="noopener noreferrer";actions.append(apply);
+  const apply=document.createElement("a");apply.className="apply-button";apply.textContent="Jetzt bewerben";apply.href="./bewerbung.html?stelle="+encodeURIComponent(j.id);actions.append(apply);
   card.append(head,meta); if(date.textContent)card.append(date); if(j.salary){const salary=document.createElement("p");salary.className="job-salary";salary.textContent=j.salary;card.append(salary)} card.append(desc,actions);$("jobList").append(card);
  }
 }
