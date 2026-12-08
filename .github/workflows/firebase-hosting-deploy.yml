@@ -30,4 +30,4 @@ jobs:
         run: npm install --global firebase-tools
 
       - name: Deploy Firebase Hosting and Firestore rules
-        run: firebase deploy --only hosting,firestore:rules --project jobkompass-deutschland
+        run: firebase deploy --only hosting --project jobkompass-deutschland
