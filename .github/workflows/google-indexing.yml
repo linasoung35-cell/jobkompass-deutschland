@@ -1,6 +1,12 @@
 name: Sync published jobs with Google
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/sync-google-indexing.cjs"
+      - ".github/workflows/google-indexing.yml"
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
