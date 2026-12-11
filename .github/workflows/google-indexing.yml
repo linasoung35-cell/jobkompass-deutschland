@@ -35,9 +35,6 @@ jobs:
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JOBKOMPASS_DEUTSCHLAND }}
 
-      - name: Enable Google Indexing API
-        run: gcloud services enable indexing.googleapis.com --project=jobkompass-deutschland
-
       - name: Install Google authentication library
         run: npm install --no-save google-auth-library
 
