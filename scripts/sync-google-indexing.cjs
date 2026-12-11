@@ -71,15 +71,25 @@ async function main() {
   for (const job of published) {
     const url = `${BASE}/stellenangebot/${encodeURIComponent(job.id)}`;
     const hash = fingerprint(job);
-    next[job.id] = { hash, url, active: true };
-    if (previous[job.id]?.active && previous[job.id]?.hash === hash) { unchanged++; continue; }
-    await googleFetch("https://indexing.googleapis.com/v3/urlNotifications:publish", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ url, type: "URL_UPDATED" })
-    });
-    updated++;
-    console.log(`Google notified: URL_UPDATED ${url}`);
+    if (previous[job.id]?.active && previous[job.id]?.hash === hash) {
+      next[job.id] = { hash, url, active: true };
+      unchanged++;
+      continue;
+    }
+    try {
+      await googleFetch("https://indexing.googleapis.com/v3/urlNotifications:publish", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ url, type: "URL_UPDATED" })
+      });
+      next[job.id] = { hash, url, active: true };
+      updated++;
+      console.log(`Google notified: URL_UPDATED ${url}`);
+    } catch (error) {
+      console.error(`Google notification failed for ${url}: ${error.message}`);
+      console.log("::warning::Google Indexing API notification failed. The URL will be retried during the next scheduled run.");
+      if (previous[job.id]) next[job.id] = previous[job.id];
+    }
   }
   for (const [id, old] of Object.entries(previous)) {
     if (old.active && !urls.has(old.url)) {
