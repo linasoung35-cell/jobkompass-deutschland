@@ -1,0 +1,11 @@
+{
+  "name": "jobkompass-deutschland",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:seo": "node scripts/generate-job-pages.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}
