@@ -35,5 +35,19 @@ jobs:
       - name: Install Firebase CLI
         run: npm install --global firebase-tools
 
+      - name: Diagnose Firebase project access
+        shell: bash
+        run: |
+          echo "Authenticated service account:"
+          node -e "const fs=require('fs'); const p=JSON.parse(fs.readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS,'utf8')); console.log(p.client_email || 'client_email missing')"
+          echo "Google Cloud Resource Manager project lookup:"
+          gcloud projects describe jobkompass-deutschland --format='value(projectId)'
+          echo "Firebase Management API project lookup (HTTP status and safe response):"
+          TOKEN="$(gcloud auth print-access-token)"
+          STATUS="$(curl -sS -o /tmp/firebase-project-response.json -w '%{http_code}' -H "Authorization: Bearer ${TOKEN}" "https://firebase.googleapis.com/v1beta1/projects/jobkompass-deutschland")"
+          echo "HTTP ${STATUS}"
+          cat /tmp/firebase-project-response.json
+          test "${STATUS}" = "200"
+
       - name: Deploy Firebase Hosting
         run: firebase deploy --only hosting --project jobkompass-deutschland
