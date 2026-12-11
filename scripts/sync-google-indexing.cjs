@@ -67,7 +67,7 @@ async function main() {
   ].join("\n");
   fs.writeFileSync(SITEMAP_PATH, sitemap);
 
-  let updated = 0, deleted = 0, unchanged = 0;
+  let updated = 0, deleted = 0, unchanged = 0, failed = 0;
   for (const job of published) {
     const url = `${BASE}/stellenangebot/${encodeURIComponent(job.id)}`;
     const hash = fingerprint(job);
@@ -88,6 +88,7 @@ async function main() {
     } catch (error) {
       console.error(`Google notification failed for ${url}: ${error.message}`);
       console.log("::warning::Google Indexing API notification failed. The URL will be retried during the next scheduled run.");
+      failed++;
       if (previous[job.id]) next[job.id] = previous[job.id];
     }
   }
@@ -106,6 +107,7 @@ async function main() {
     }
   }
   fs.writeFileSync(STATE_PATH, JSON.stringify(next,null,2) + "\n");
-  console.log(`Done. Published: ${published.length}; notified updated: ${updated}; notified deleted: ${deleted}; unchanged: ${unchanged}.`);
+  console.log(`Done. Published: ${published.length}; notified updated: ${updated}; notified deleted: ${deleted}; unchanged: ${unchanged}; failed: ${failed}.`);
+  if (failed > 0) process.exitCode = 1;
 }
 main().catch(error => { console.error(error); process.exit(1); });
