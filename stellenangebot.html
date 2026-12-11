@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a43">
+  <title>Stellenangebot – JobKompass Deutschland</title>
+  <meta name="description" content="Ausführliche Stellenbeschreibung auf JobKompass Deutschland.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://jobkompass-deutschland.web.app/">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css?v=20261211-1">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="JobKompass Deutschland">
+  <script type="application/ld+json" id="jobStructuredData">{}</script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../" aria-label="JobKompass Deutschland Startseite"><span class="brand-mark" aria-hidden="true">JK</span><span>JobKompass <strong>Deutschland</strong></span></a>
+    <nav aria-label="Hauptnavigation"><a href="../#stellenangebote">Alle Stellenangebote</a></nav>
+  </header>
+  <main class="content-section" style="max-width:900px;margin:48px auto;padding:24px">
+    <p class="eyebrow">JOBKOMPASS DEUTSCHLAND</p>
+    <p><a href="../#stellenangebote">← Zurück zu allen Stellenangeboten</a></p>
+    <div id="jobContent" aria-live="polite"><h1>Stellenangebot wird geladen …</h1></div>
+    <section id="applySection" hidden style="margin-top:32px">
+      <h2>Jetzt bewerben</h2>
+      <form id="applicationForm" class="submission-form">
+        <label for="applicantName">Ihr Name *</label><input id="applicantName" maxlength="160" required>
+        <label for="applicantEmail">Ihre E-Mail-Adresse *</label><input id="applicantEmail" type="email" maxlength="254" required>
+        <label for="applicantMessage">Ihre Nachricht / Bewerbung *</label><textarea id="applicantMessage" rows="6" maxlength="5000" required></textarea>
+        <label class="consent"><input id="applicantConsent" type="checkbox" required> Ich bin damit einverstanden, dass meine Angaben zur Bearbeitung der Bewerbung gespeichert und übermittelt werden.</label>
+        <button id="sendApplication" class="primary-button" type="submit">Bewerbung senden</button>
+        <p id="applicationStatus" class="notice" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+  <footer class="site-footer"><a class="brand brand-footer" href="../"><span class="brand-mark">JK</span><span>JobKompass <strong>Deutschland</strong></span></a><p>© <span id="year"></span> JobKompass Deutschland</p></footer>
+  <script type="module" src="../stellenangebot.js?v=20261211-1"></script>
+</body>
+</html>
