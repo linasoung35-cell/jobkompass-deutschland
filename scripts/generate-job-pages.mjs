@@ -26,9 +26,11 @@ const employmentType = value => {
   if (/minijob|geringfügig|per.?diem/.test(type)) return "OTHER";
   return "OTHER";
 };
+const orderedJobs = [...jobsSnap.docs].sort((a, b) => (b.data().createdAt?.toMillis?.() || 0) - (a.data().createdAt?.toMillis?.() || 0));
 const urls = [baseUrl + "/"];
+const staticJobLinks = [];
 
-for (const snap of jobsSnap.docs) {
+for (const snap of orderedJobs) {
   const job = snap.data();
   const id = snap.id;
   const url = baseUrl + "/stellenangebot/" + encodeURIComponent(id);
@@ -61,14 +63,33 @@ for (const snap of jobsSnap.docs) {
   html = html.replace(/<div id="jobContent" aria-live="polite">[\s\S]*?<\/div>/, '<div id="jobContent" aria-live="polite">' + content + "</div>");
   await writeFile(join(outDir, id + ".html"), html, "utf8");
   urls.push(url);
+  const link = "./stellenangebot/" + encodeURIComponent(id);
+  staticJobLinks.push('<article class="job-card seo-job-link"><h3><a href="' + esc(link) + '">' + esc(title) + '</a></h3>' +
+    (meta ? '<p class="job-meta">' + meta + "</p>" : "") +
+    '<p><a class="text-button" href="' + esc(link) + '">Stellenangebot öffnen</a></p></article>');
 }
 
 for (const name of await readdir(outDir)) {
   if (/^[A-Za-z0-9_-]+\.html$/.test(name) && !jobsSnap.docs.some(doc => doc.id + ".html" === name)) await unlink(join(outDir, name));
 }
+const indexPath = join(process.cwd(), "index.html");
+let indexHtml = await readFile(indexPath, "utf8");
+const marker = /<!-- SEO_JOB_LINKS_START -->[\s\S]*?<!-- SEO_JOB_LINKS_END -->/;
+if (!marker.test(indexHtml)) throw new Error("Static job-link markers are missing from index.html");
+indexHtml = indexHtml.replace(marker, "<!-- SEO_JOB_LINKS_START -->\n        " + staticJobLinks.join("\n        ") + "\n        <!-- SEO_JOB_LINKS_END -->");
+await writeFile(indexPath, indexHtml, "utf8");
+
 const today = new Date().toISOString().slice(0, 10);
 const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map((url, i) => "  <url><loc>" + url + "</loc><lastmod>" + today + "</lastmod><changefreq>weekly</changefreq><priority>" + (i ? "0.8" : "1.0") + "</priority></url>").join("\n") +
   "\n</urlset>\n";
+if ((xml.match(/<loc>/g) || []).length !== jobsSnap.size + 1) throw new Error("Sitemap URL count does not match published jobs");
+for (const snap of orderedJobs) {
+  const page = await readFile(join(outDir, snap.id + ".html"), "utf8");
+  const expectedCanonical = baseUrl + "/stellenangebot/" + encodeURIComponent(snap.id);
+  if (!page.includes('rel="canonical" href="' + expectedCanonical + '"') || !page.includes('"@type":"JobPosting"')) {
+    throw new Error("Generated job page is missing canonical or JobPosting data: " + snap.id);
+  }
+}
 await writeFile(join(process.cwd(), "sitemap.xml"), xml, "utf8");
-console.log("Generated " + jobsSnap.size + " static, indexable job pages.");
+console.log("Generated " + jobsSnap.size + " static job pages, homepage links, and a validated sitemap.");
