@@ -74,7 +74,7 @@ for (const name of await readdir(outDir)) {
 }
 const indexPath = join(process.cwd(), "index.html");
 let indexHtml = await readFile(indexPath, "utf8");
-const marker = /<!-- SEO_JOB_LINKS_START -->[\s\\S]*?<!-- SEO_JOB_LINKS_END -->/;
+const marker = /<!-- SEO_JOB_LINKS_START -->[\s\S]*?<!-- SEO_JOB_LINKS_END -->/;
 if (!marker.test(indexHtml)) throw new Error("Static job-link markers are missing from index.html");
 indexHtml = indexHtml.replace(marker, "<!-- SEO_JOB_LINKS_START -->\n        " + staticJobLinks.join("\n        ") + "\n        <!-- SEO_JOB_LINKS_END -->");
 await writeFile(indexPath, indexHtml, "utf8");
