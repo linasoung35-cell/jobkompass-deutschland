@@ -22,6 +22,8 @@ function render(){
   const actions=document.createElement("div"); actions.className="job-actions";
   const more=document.createElement("button"); more.className="text-button"; more.textContent="Details anzeigen";
   more.onclick=async()=>{const open=desc.hidden;desc.hidden=!open;more.textContent=open?"Details schließen":"Details anzeigen";if(open&&!sessionStorage.getItem("job-view-"+j.id)){sessionStorage.setItem("job-view-"+j.id,"1");try{await updateDoc(doc(db,"jobs",j.id),{views:increment(1),updatedAt:serverTimestamp()});j.views=(j.views||0)+1;count.textContent="◉ "+j.views+" Aufrufe"}catch(e){console.warn("Zähler konnte nicht aktualisiert werden",e)}}};
+  const detailLink=document.createElement("a"); detailLink.className="text-button"; detailLink.href="./stellenangebot/"+encodeURIComponent(j.id); detailLink.textContent="Stellenangebot öffnen"; detailLink.setAttribute("aria-label",(j.title||"Stellenangebot")+" – eigene Stellenseite öffnen");
+  actions.append(detailLink);
   actions.append(more);
   if(isAdmin){
    const refresh=document.createElement("button");refresh.type="button";refresh.className="text-button";refresh.textContent="Anzeige aktualisieren";
