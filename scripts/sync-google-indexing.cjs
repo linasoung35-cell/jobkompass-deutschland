@@ -27,11 +27,13 @@ async function main() {
   const auth = new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform", "https://www.googleapis.com/auth/indexing"] });
   const client = await auth.getClient();
   async function googleFetch(url, options = {}) {
-    const headers = await client.getRequestHeaders();
-    const response = await fetch(url, { ...options, headers: { ...headers, ...(options.headers || {}) } });
-    const body = await response.text();
-    if (!response.ok) throw new Error(`Google API ${response.status}: ${body.slice(0,1200)}`);
-    return body ? JSON.parse(body) : {};
+    const response = await client.request({
+      url,
+      method: options.method || "GET",
+      data: options.body,
+      headers: options.headers || {}
+    });
+    return response.data || {};
   }
 
   const jobs = [];
