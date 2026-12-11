@@ -16,6 +16,16 @@ const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
 }[ch]));
 const isoDate = value => value?.toDate ? value.toDate().toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
 const dateLabel = value => new Intl.DateTimeFormat("de-DE", { dateStyle: "long" }).format(new Date(value + "T12:00:00Z"));
+const employmentType = value => {
+  const type = String(value || "").toLowerCase();
+  if (/vollzeit|full.?time/.test(type)) return "FULL_TIME";
+  if (/teilzeit|part.?time/.test(type)) return "PART_TIME";
+  if (/befrist|temporary/.test(type)) return "TEMPORARY";
+  if (/vertrag|freelance|contract/.test(type)) return "CONTRACTOR";
+  if (/praktik|intern/.test(type)) return "INTERN";
+  if (/minijob|geringfügig|per.?diem/.test(type)) return "OTHER";
+  return "OTHER";
+};
 const urls = [baseUrl + "/"];
 
 for (const snap of jobsSnap.docs) {
@@ -37,7 +47,7 @@ for (const snap of jobsSnap.docs) {
   const structured = {
     "@context": "https://schema.org", "@type": "JobPosting",
     title, description, datePosted, url,
-    employmentType: job.type || "OTHER",
+    employmentType: employmentType(job.type),
     hiringOrganization: { "@type": "Organization", name: job.company || "Nicht angegeben" },
     applicantLocationRequirements: { "@type": "Country", name: "Deutschland" }
   };
