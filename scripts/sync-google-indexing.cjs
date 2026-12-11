@@ -1,0 +1,99 @@
+const fs = require("node:fs");
+const crypto = require("node:crypto");
+const { GoogleAuth } = require("google-auth-library");
+
+const PROJECT = "jobkompass-deutschland";
+const BASE = "https://jobkompass-deutschland.web.app";
+const STATE_PATH = "indexing-state.json";
+const SITEMAP_PATH = "sitemap.xml";
+
+function field(doc, key) {
+  const value = doc.fields?.[key];
+  if (!value) return undefined;
+  if (value.stringValue !== undefined) return value.stringValue;
+  if (value.integerValue !== undefined) return value.integerValue;
+  if (value.timestampValue !== undefined) return value.timestampValue;
+  if (value.booleanValue !== undefined) return value.booleanValue;
+  return undefined;
+}
+function fingerprint(job) {
+  const relevant = ["title","company","location","type","workMode","salary","description","applyUrl","status"];
+  return crypto.createHash("sha256").update(JSON.stringify(Object.fromEntries(relevant.map(k => [k, job[k] ?? ""])))).digest("hex");
+}
+function xmlEscape(value) {
+  return String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&apos;");
+}
+async function main() {
+  const auth = new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform", "https://www.googleapis.com/auth/indexing"] });
+  const client = await auth.getClient();
+  async function googleFetch(url, options = {}) {
+    const headers = await client.getRequestHeaders();
+    const response = await fetch(url, { ...options, headers: { ...headers, ...(options.headers || {}) } });
+    const body = await response.text();
+    if (!response.ok) throw new Error(`Google API ${response.status}: ${body.slice(0,1200)}`);
+    return body ? JSON.parse(body) : {};
+  }
+
+  const jobs = [];
+  let pageToken = "";
+  do {
+    const url = new URL(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/jobs`);
+    url.searchParams.set("pageSize","1000");
+    if (pageToken) url.searchParams.set("pageToken",pageToken);
+    const page = await googleFetch(url.toString());
+    for (const doc of page.documents || []) {
+      const id = doc.name.split("/").pop();
+      jobs.push({ id, title: field(doc,"title"), company: field(doc,"company"), location: field(doc,"location"), type: field(doc,"type"), workMode: field(doc,"workMode"), salary: field(doc,"salary"), description: field(doc,"description"), applyUrl: field(doc,"applyUrl"), status: field(doc,"status"), createdAt: field(doc,"createdAt"), updatedAt: field(doc,"updatedAt") });
+    }
+    pageToken = page.nextPageToken || "";
+  } while (pageToken);
+
+  const previous = fs.existsSync(STATE_PATH) ? JSON.parse(fs.readFileSync(STATE_PATH,"utf8")) : {};
+  const next = {};
+  const published = jobs.filter(j => j.status === "published");
+  const urls = new Set(published.map(j => `${BASE}/stellenangebot/${encodeURIComponent(j.id)}`));
+  const sitemap = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    `  <url><loc>${BASE}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
+    ...published.map(j => {
+      const lastmod = j.updatedAt || j.createdAt;
+      return `  <url><loc>${xmlEscape(`${BASE}/stellenangebot/${encodeURIComponent(j.id)}`)}</loc>${lastmod ? `<lastmod>${new Date(lastmod).toISOString().slice(0,10)}</lastmod>` : ""}<changefreq>weekly</changefreq><priority>0.8</priority></url>`;
+    }),
+    '</urlset>',
+    ''
+  ].join("\n");
+  fs.writeFileSync(SITEMAP_PATH, sitemap);
+
+  let updated = 0, deleted = 0, unchanged = 0;
+  for (const job of published) {
+    const url = `${BASE}/stellenangebot/${encodeURIComponent(job.id)}`;
+    const hash = fingerprint(job);
+    next[job.id] = { hash, url, active: true };
+    if (previous[job.id]?.active && previous[job.id]?.hash === hash) { unchanged++; continue; }
+    await googleFetch("https://indexing.googleapis.com/v3/urlNotifications:publish", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ url, type: "URL_UPDATED" })
+    });
+    updated++;
+    console.log(`Google notified: URL_UPDATED ${url}`);
+  }
+  for (const [id, old] of Object.entries(previous)) {
+    if (old.active && !urls.has(old.url)) {
+      await googleFetch("https://indexing.googleapis.com/v3/urlNotifications:publish", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ url: old.url, type: "URL_DELETED" })
+      });
+      next[id] = { ...old, active: false };
+      deleted++;
+      console.log(`Google notified: URL_DELETED ${old.url}`);
+    } else if (!next[id] && !old.active) {
+      next[id] = old;
+    }
+  }
+  fs.writeFileSync(STATE_PATH, JSON.stringify(next,null,2) + "\n");
+  console.log(`Done. Published: ${published.length}; notified updated: ${updated}; notified deleted: ${deleted}; unchanged: ${unchanged}.`);
+}
+main().catch(error => { console.error(error); process.exit(1); });
