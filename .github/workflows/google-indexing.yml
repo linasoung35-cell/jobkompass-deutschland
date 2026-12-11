@@ -1,0 +1,48 @@
+name: Sync published jobs with Google
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: google-job-indexing
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Authenticate with Google service account
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JOBKOMPASS_DEUTSCHLAND }}
+
+      - name: Install Google authentication library
+        run: npm install --no-save google-auth-library
+
+      - name: Update sitemap and notify Google about changed JobPosting URLs
+        run: node scripts/sync-google-indexing.cjs
+
+      - name: Commit updated sitemap and indexing state
+        run: |
+          if git diff --quiet -- sitemap.xml indexing-state.json; then
+            echo "No sitemap or indexing-state changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sitemap.xml indexing-state.json
+          git commit -m "Automatically sync published jobs with Google"
+          git push
