@@ -28,6 +28,12 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install build dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Generate indexable job pages
+        run: npm run build:seo
+
       - name: Install Firebase CLI
         run: npm install --global firebase-tools
 
