@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://jobkompass-deutschland.web.app/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
+  <url><loc>https://jobkompass-deutschland.web.app/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://jobkompass-deutschland.web.app/stellenangebot/1LGNTRyUmpp4NF4aENEg</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://jobkompass-deutschland.web.app/stellenangebot/35I06669yok7wLvblfiL</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://jobkompass-deutschland.web.app/stellenangebot/K1T3hcZWRBKiA0CV9Rej</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://jobkompass-deutschland.web.app/stellenangebot/LNwyiCi5DILWY9EUkDwS</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://jobkompass-deutschland.web.app/stellenangebot/OjmboNbLw0eWYaZG0s2f</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://jobkompass-deutschland.web.app/stellenangebot/RwV8s60P4YhA0GQJXgT4</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://jobkompass-deutschland.web.app/stellenangebot/eWWMjGMNTDEmKugL3urL</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://jobkompass-deutschland.web.app/stellenangebot/tdZZeETcLGqY7QubIs82</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>
