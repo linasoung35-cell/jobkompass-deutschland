@@ -81,7 +81,7 @@ for (const snap of orderedJobs) {
   const description = String(job.description || title);
   const summary = description.replace(/\s+/g, " ").trim().slice(0, 155);
   const datePosted = isoDate(job.createdAt);
-  const meta = [job.company, job.location, job.type, job.workMode].filter(Boolean).map(esc).join(" · ");
+  const meta = ["Lina Online Shop", job.location, job.type, job.workMode].filter(Boolean).map(esc).join(" · ");
   const paragraphs = description.split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
   const content = "<h1>" + esc(title) + "</h1>" +
     (meta ? '<p class="job-meta">' + meta + "</p>" : "") +
