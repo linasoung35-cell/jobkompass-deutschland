@@ -1,4 +1,3 @@
-import { getFirestore } from "firebase-admin/firestore";
 import { readFile, writeFile, mkdir, readdir, unlink } from "node:fs/promises";
 import { GoogleAuth } from "google-auth-library";
 import { join } from "node:path";
