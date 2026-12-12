@@ -93,7 +93,7 @@ for (const snap of orderedJobs) {
     "@context": "https://schema.org", "@type": "JobPosting",
     title, description, datePosted, url,
     employmentType: employmentType(job.type),
-    hiringOrganization: { "@type": "Organization", name: job.company || "Nicht angegeben" },
+    hiringOrganization: { "@type": "Organization", name: "Lina Online Shop" },
     applicantLocationRequirements: { "@type": "Country", name: "Deutschland" }
   };
   if (/homeoffice|remote/i.test(job.workMode || "")) structured.jobLocationType = "TELECOMMUTE";
