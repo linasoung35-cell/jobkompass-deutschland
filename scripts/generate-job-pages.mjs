@@ -1,5 +1,6 @@
 import { getFirestore } from "firebase-admin/firestore";
 import { readFile, writeFile, mkdir, readdir, unlink } from "node:fs/promises";
+import { GoogleAuth } from "google-auth-library";
 import { join } from "node:path";
 
 const baseUrl = "https://jobkompass-deutschland.web.app";
@@ -7,17 +8,12 @@ const baseUrl = "https://jobkompass-deutschland.web.app";
 // Use Firestore's HTTPS REST API rather than its gRPC transport. GitHub Actions
 // provides short-lived Workload Identity Federation credentials; REST handles
 // those credentials reliably in this build environment.
-const accessToken = process.env.GOOGLE_ACCESS_TOKEN;
-if (!accessToken) throw new Error("GOOGLE_ACCESS_TOKEN is missing; the workflow must export a short-lived gcloud access token.");
-const firestoreResponse = await fetch(
-  "https://firestore.googleapis.com/v1/projects/jobkompass-deutschland/databases/(default)/documents:runQuery",
-  {
-    method: "POST",
-    headers: {
-      "Authorization": "Bearer " + accessToken,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
+const auth = new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform"] });
+const authClient = await auth.getClient();
+const firestoreResponse = await authClient.request({
+  url: "https://firestore.googleapis.com/v1/projects/jobkompass-deutschland/databases/(default)/documents:runQuery",
+  method: "POST",
+  data: {
       structuredQuery: {
         from: [{ collectionId: "jobs" }],
         where: {
@@ -28,14 +24,9 @@ const firestoreResponse = await fetch(
           }
         }
       }
-    })
-  }
-);
-if (!firestoreResponse.ok) {
-  const details = await firestoreResponse.text();
-  throw new Error("Firestore REST query failed (" + firestoreResponse.status + "): " + details);
-}
-const firestoreRows = await firestoreResponse.json();
+    }
+  });
+const firestoreRows = firestoreResponse.data;
 const decodeFields = fields => Object.fromEntries(
   Object.entries(fields).map(([key, value]) => [key, decodeValue(value)])
 );
