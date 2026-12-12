@@ -11,6 +11,7 @@ on:
 permissions:
   contents: write
   id-token: write
+  actions: write
 
 concurrency:
   group: google-site-verification-bootstrap
@@ -52,3 +53,13 @@ jobs:
           git add google-site-verification-token-name.txt google*.html
           git commit -m "Add Google site ownership verification token"
           git push
+
+      - name: Trigger the existing Firebase Hosting deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run firebase-hosting-deploy.yml --ref main
+          sleep 5
+          RUN_ID="$(gh run list --workflow firebase-hosting-deploy.yml --branch main --event workflow_dispatch --json databaseId --jq '.[0].databaseId')"
+          test -n "$RUN_ID"
+          gh run watch "$RUN_ID" --exit-status
