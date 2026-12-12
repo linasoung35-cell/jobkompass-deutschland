@@ -1,3 +1,4 @@
+// Authentication is keyless: GitHub Actions uses Workload Identity Federation, not service-account keys.
 const fs = require("node:fs");
 const crypto = require("node:crypto");
 const { GoogleAuth } = require("google-auth-library");
