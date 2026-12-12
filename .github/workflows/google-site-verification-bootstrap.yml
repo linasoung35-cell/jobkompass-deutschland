@@ -43,7 +43,7 @@ jobs:
 
       - name: Commit token file for Firebase Hosting
         run: |
-          if git diff --quiet -- google-site-verification-token-name.txt 'google*.html'; then
+          if [ -z "$(git status --porcelain -- google-site-verification-token-name.txt google*.html)" ]; then
             echo "Verification token file is already present."
             exit 0
           fi
