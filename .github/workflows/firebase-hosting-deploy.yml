@@ -26,6 +26,10 @@ jobs:
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JOBKOMPASS_DEUTSCHLAND }}
 
+      - name: Export short-lived Google access token
+        shell: bash
+        run: echo "GOOGLE_ACCESS_TOKEN=$(gcloud auth print-access-token)" >> "$GITHUB_ENV"
+
       - name: Install build dependencies
         run: npm install --no-audit --no-fund
 
