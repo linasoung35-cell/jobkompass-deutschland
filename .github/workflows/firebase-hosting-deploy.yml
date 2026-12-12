@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   deploy:
@@ -21,20 +22,12 @@ jobs:
         with:
           node-version: 24
 
-      - name: Authenticate to Google Cloud
-        id: google-auth
+      - name: Authenticate to Google Cloud using GitHub OIDC
         uses: google-github-actions/auth@v2
         with:
-          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JOBKOMPASS_DEUTSCHLAND }}
-          token_format: access_token
-
-      - name: Export short-lived Google access token
-        shell: bash
-        env:
-          GOOGLE_ACCESS_TOKEN: ${{ steps.google-auth.outputs.access_token }}
-        run: |
-          test -n "$GOOGLE_ACCESS_TOKEN"
-          echo "GOOGLE_ACCESS_TOKEN=$GOOGLE_ACCESS_TOKEN" >> "$GITHUB_ENV"
+          workload_identity_provider: projects/809458929333/locations/global/workloadIdentityPools/github-actions/providers/github
+          service_account: jobkompass-indexing@jobkompass-deutschland.iam.gserviceaccount.com
+          access_token_scopes: https://www.googleapis.com/auth/cloud-platform
 
       - name: Install build dependencies
         run: npm install --no-audit --no-fund
