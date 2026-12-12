@@ -6,6 +6,7 @@ const PROJECT = "jobkompass-deutschland";
 const BASE = "https://jobkompass-deutschland.web.app";
 const STATE_PATH = "indexing-state.json";
 const SITEMAP_PATH = "sitemap.xml";
+const SITE = `${BASE}/`;
 
 function field(doc, key) {
   const value = doc.fields?.[key];
@@ -24,7 +25,7 @@ function xmlEscape(value) {
   return String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&apos;");
 }
 async function main() {
-  const auth = new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform", "https://www.googleapis.com/auth/indexing"] });
+  const auth = new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform", "https://www.googleapis.com/auth/indexing", "https://www.googleapis.com/auth/siteverification"] });
   const client = await auth.getClient();
   const identity = await auth.getCredentials();
   console.log("Authenticated Google service account:", identity.client_email || "(email not exposed by ADC)");
@@ -36,6 +37,49 @@ async function main() {
       headers: options.headers || {}
     });
     return response.data || {};
+  }
+
+  const tokenMarker = "google-site-verification-token-name.txt";
+  if (fs.existsSync(tokenMarker)) {
+    const tokenFile = fs.readFileSync(tokenMarker, "utf8").trim();
+    if (!/^google[A-Za-z0-9]+\\.html$/.test(tokenFile) || !fs.existsSync(tokenFile)) {
+      throw new Error("Google Site Verification token marker or file is missing.");
+    }
+    const expectedTokenContent = `google-site-verification: ${tokenFile}`;
+    const tokenUrl = `${BASE}/${tokenFile}`;
+    let tokenPublished = false;
+    for (let attempt = 0; attempt < 60; attempt++) {
+      try {
+        const response = await fetch(tokenUrl, { cache: "no-store" });
+        if (response.ok && (await response.text()).trim() === expectedTokenContent) {
+          tokenPublished = true;
+          break;
+        }
+      } catch {}
+      await new Promise(resolve => setTimeout(resolve, 5000));
+    }
+    if (!tokenPublished) throw new Error(`Google Site Verification file is not publicly available: ${tokenUrl}`);
+
+    const resources = await googleFetch("https://www.googleapis.com/siteVerification/v1/webResource");
+    const existing = (resources.items || []).find(resource =>
+      resource.site?.type === "SITE" &&
+      String(resource.site?.identifier || "").replace(/\\/+$/, "") === BASE
+    );
+    const serviceAccount = identity.client_email;
+    if (existing?.owners?.includes(serviceAccount)) {
+      console.log("Google Search Console ownership already verified for:", serviceAccount);
+    } else {
+      const verified = await googleFetch("https://www.googleapis.com/siteVerification/v1/webResource?verificationMethod=FILE", {
+        method: "POST",
+        body: { site: { type: "SITE", identifier: SITE } }
+      });
+      if (!verified.owners?.includes(serviceAccount)) {
+        throw new Error("Google Site Verification API did not return the indexing service account as a verified owner.");
+      }
+      console.log("Google Search Console ownership verified for:", serviceAccount);
+    }
+  } else {
+    console.log("No Google Site Verification token marker found; skipping ownership verification.");
   }
 
   const jobs = [];
