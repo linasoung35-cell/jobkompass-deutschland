@@ -42,7 +42,7 @@ async function main() {
   const tokenMarker = "google-site-verification-token-name.txt";
   if (fs.existsSync(tokenMarker)) {
     const tokenFile = fs.readFileSync(tokenMarker, "utf8").trim();
-    if (!/^google[A-Za-z0-9]+\\.html$/.test(tokenFile) || !fs.existsSync(tokenFile)) {
+    if (!/^google[A-Za-z0-9]+\.html$/.test(tokenFile) || !fs.existsSync(tokenFile)) {
       throw new Error("Google Site Verification token marker or file is missing.");
     }
     const expectedTokenContent = `google-site-verification: ${tokenFile}`;
@@ -63,7 +63,7 @@ async function main() {
     const resources = await googleFetch("https://www.googleapis.com/siteVerification/v1/webResource");
     const existing = (resources.items || []).find(resource =>
       resource.site?.type === "SITE" &&
-      String(resource.site?.identifier || "").replace(/\\/+$/, "") === BASE
+      String(resource.site?.identifier || "").replace(/\/+$/, "") === BASE
     );
     const serviceAccount = identity.client_email;
     if (existing?.owners?.includes(serviceAccount)) {
