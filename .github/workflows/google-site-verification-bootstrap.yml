@@ -1,0 +1,54 @@
+name: Bootstrap Google site ownership for indexing
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/google-site-verification-bootstrap.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: google-site-verification-bootstrap
+  cancel-in-progress: false
+
+jobs:
+  create-token:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Authenticate with Google using GitHub OIDC
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/809458929333/locations/global/workloadIdentityPools/github-actions/providers/github
+          service_account: jobkompass-indexing@jobkompass-deutschland.iam.gserviceaccount.com
+          access_token_scopes: https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/siteverification
+
+      - name: Install Google authentication library
+        run: npm install --no-save google-auth-library
+
+      - name: Create Site Verification token file
+        run: node scripts/create-google-site-verification-token.cjs
+
+      - name: Commit token file for Firebase Hosting
+        run: |
+          if git diff --quiet -- google-site-verification-token-name.txt 'google*.html'; then
+            echo "Verification token file is already present."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add google-site-verification-token-name.txt google*.html
+          git commit -m "Add Google site ownership verification token"
+          git push
