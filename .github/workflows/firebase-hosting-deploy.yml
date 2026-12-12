@@ -22,13 +22,19 @@ jobs:
           node-version: 24
 
       - name: Authenticate to Google Cloud
+        id: google-auth
         uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JOBKOMPASS_DEUTSCHLAND }}
+          token_format: access_token
 
       - name: Export short-lived Google access token
         shell: bash
-        run: echo "GOOGLE_ACCESS_TOKEN=$(gcloud auth print-access-token)" >> "$GITHUB_ENV"
+        env:
+          GOOGLE_ACCESS_TOKEN: ${{ steps.google-auth.outputs.access_token }}
+        run: |
+          test -n "$GOOGLE_ACCESS_TOKEN"
+          echo "GOOGLE_ACCESS_TOKEN=$GOOGLE_ACCESS_TOKEN" >> "$GITHUB_ENV"
 
       - name: Install build dependencies
         run: npm install --no-audit --no-fund
