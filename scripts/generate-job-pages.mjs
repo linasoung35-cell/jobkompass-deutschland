@@ -3,10 +3,66 @@ import { getFirestore } from "firebase-admin/firestore";
 import { readFile, writeFile, mkdir, readdir, unlink } from "node:fs/promises";
 import { join } from "node:path";
 
-initializeApp({ credential: applicationDefault(), projectId: "jobkompass-deutschland" });
-const db = getFirestore();
+const credential = applicationDefault();
+initializeApp({ credential, projectId: "jobkompass-deutschland" });
 const baseUrl = "https://jobkompass-deutschland.web.app";
-const jobsSnap = await db.collection("jobs").where("status", "==", "published").get();
+
+// Use Firestore's HTTPS REST API rather than its gRPC transport. GitHub Actions
+// provides short-lived Workload Identity Federation credentials; REST handles
+// those credentials reliably in this build environment.
+const { access_token: accessToken } = await credential.getAccessToken();
+if (!accessToken) throw new Error("Google authentication did not return an access token.");
+const firestoreResponse = await fetch(
+  "https://firestore.googleapis.com/v1/projects/jobkompass-deutschland/databases/(default)/documents:runQuery",
+  {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer " + accessToken,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      structuredQuery: {
+        from: [{ collectionId: "jobs" }],
+        where: {
+          fieldFilter: {
+            field: { fieldPath: "status" },
+            op: "EQUAL",
+            value: { stringValue: "published" }
+          }
+        }
+      }
+    })
+  }
+);
+if (!firestoreResponse.ok) {
+  const details = await firestoreResponse.text();
+  throw new Error("Firestore REST query failed (" + firestoreResponse.status + "): " + details);
+}
+const firestoreRows = await firestoreResponse.json();
+const decodeFields = fields => Object.fromEntries(
+  Object.entries(fields).map(([key, value]) => [key, decodeValue(value)])
+);
+const decodeValue = value => {
+  if ("stringValue" in value) return value.stringValue;
+  if ("integerValue" in value) return Number(value.integerValue);
+  if ("doubleValue" in value) return value.doubleValue;
+  if ("booleanValue" in value) return value.booleanValue;
+  if ("nullValue" in value) return null;
+  if ("timestampValue" in value) {
+    const date = new Date(value.timestampValue);
+    return { toDate: () => date, toMillis: () => date.getTime() };
+  }
+  if ("mapValue" in value) return decodeFields(value.mapValue.fields || {});
+  if ("arrayValue" in value) return (value.arrayValue.values || []).map(decodeValue);
+  return null;
+};
+const docs = firestoreRows
+  .filter(row => row.document)
+  .map(row => {
+    const parts = row.document.name.split("/");
+    return { id: parts[parts.length - 1], data: () => decodeFields(row.document.fields || {}) };
+  });
+const jobsSnap = { docs, size: docs.length };
 const outDir = join(process.cwd(), "stellenangebot");
 await mkdir(outDir, { recursive: true });
 const template = await readFile(join(process.cwd(), "stellenangebot.html"), "utf8");
