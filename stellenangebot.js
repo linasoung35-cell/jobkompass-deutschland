@@ -31,7 +31,7 @@ async function load(){
   if(job.salary)data.baseSalary={"@type":"MonetaryAmount","currency":"EUR","value":{"@type":"QuantitativeValue","value":job.salary,"unitText":"MONTH"}};
   $("jobStructuredData").textContent=JSON.stringify(data);
   const heading=add("h1",title);content.replaceChildren(heading);
-  const meta=[job.company,job.location,job.type,job.workMode].filter(Boolean).join(" · ");
+  const meta=["Lina Online Shop",job.location,job.type,job.workMode].filter(Boolean).join(" · ");
   if(meta)content.append(add("p",meta,"job-meta"));
   if(job.salary)content.append(add("p",job.salary,"job-salary"));
   if(job.createdAt?.toDate){content.append(add("p","Veröffentlicht am "+new Intl.DateTimeFormat("de-DE",{dateStyle:"long"}).format(job.createdAt.toDate()),"job-date"))}
