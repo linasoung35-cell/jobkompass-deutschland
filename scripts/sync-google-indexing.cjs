@@ -26,6 +26,8 @@ function xmlEscape(value) {
 async function main() {
   const auth = new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform", "https://www.googleapis.com/auth/indexing"] });
   const client = await auth.getClient();
+  const identity = await auth.getCredentials();
+  console.log("Authenticated Google service account:", identity.client_email || "(email not exposed by ADC)");
   async function googleFetch(url, options = {}) {
     const response = await client.request({
       url,
