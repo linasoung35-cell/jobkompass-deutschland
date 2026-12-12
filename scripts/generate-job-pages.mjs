@@ -1,17 +1,14 @@
-import { initializeApp, applicationDefault } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 import { readFile, writeFile, mkdir, readdir, unlink } from "node:fs/promises";
 import { join } from "node:path";
 
-const credential = applicationDefault();
-initializeApp({ credential, projectId: "jobkompass-deutschland" });
 const baseUrl = "https://jobkompass-deutschland.web.app";
 
 // Use Firestore's HTTPS REST API rather than its gRPC transport. GitHub Actions
 // provides short-lived Workload Identity Federation credentials; REST handles
 // those credentials reliably in this build environment.
-const { access_token: accessToken } = await credential.getAccessToken();
-if (!accessToken) throw new Error("Google authentication did not return an access token.");
+const accessToken = process.env.GOOGLE_ACCESS_TOKEN;
+if (!accessToken) throw new Error("GOOGLE_ACCESS_TOKEN is missing; the workflow must export a short-lived gcloud access token.");
 const firestoreResponse = await fetch(
   "https://firestore.googleapis.com/v1/projects/jobkompass-deutschland/databases/(default)/documents:runQuery",
   {
