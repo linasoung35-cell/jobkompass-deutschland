@@ -36,6 +36,7 @@ jobs:
         with:
           workload_identity_provider: projects/809458929333/locations/global/workloadIdentityPools/github-actions/providers/github
           service_account: jobkompass-indexing@jobkompass-deutschland.iam.gserviceaccount.com
+          access_token_scopes: https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/indexing,https://www.googleapis.com/auth/siteverification
 
       - name: Install Google authentication library
         run: npm install --no-save google-auth-library
