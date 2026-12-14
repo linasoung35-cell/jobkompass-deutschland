@@ -22,12 +22,14 @@ async function load(){
   const viewKey="job-view-"+job.id;
   const showViews=()=>{if(viewCount)viewCount.textContent="◉ "+(job.views||0)+" Aufrufe";};
   showViews();
-  if(!sessionStorage.getItem(viewKey)){
-   sessionStorage.setItem(viewKey,"1");
+  let alreadyCounted=false;
+  try{alreadyCounted=sessionStorage.getItem(viewKey)==="1";}catch(storageError){console.warn("Sitzungsspeicher nicht verfügbar",storageError);}
+  if(!alreadyCounted){
    try{
     await updateDoc(doc(db,"jobs",job.id),{views:increment(1),updatedAt:serverTimestamp()});
     job.views=(job.views||0)+1;
     showViews();
+    try{sessionStorage.setItem(viewKey,"1");}catch(storageError){console.warn("Aufruf wurde gezählt; Sitzungsstatus konnte nicht gespeichert werden",storageError);}
    }catch(viewError){console.warn("Aufruf konnte nicht gezählt werden",viewError);}
   }
   const title=job.title||"Stellenangebot";
