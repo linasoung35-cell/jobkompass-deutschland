@@ -38,3 +38,7 @@
 
 /* Inline-Bewerbungsformular direkt in der Stellenanzeige */
 .application-inline-form{display:grid;gap:14px;margin-top:18px;padding:22px;border:1px solid var(--line);border-radius:12px;background:#fbfcfd;max-width:680px}.application-inline-form[hidden]{display:none}.application-inline-form>div{display:grid;gap:6px}.application-inline-form label{font-size:14px;font-weight:700;color:var(--navy)}.application-inline-form input:not([type=checkbox]),.application-inline-form textarea{width:100%;border:1px solid #d5d9de;border-radius:9px;padding:14px;font:inherit;background:#fff}.application-inline-form input:focus,.application-inline-form textarea:focus{outline:2px solid rgba(32,166,166,.2);border-color:var(--teal)}.application-inline-form textarea{min-height:150px;resize:vertical}.application-inline-form .consent{display:flex;align-items:flex-start;gap:9px;font-size:12px;font-weight:500}.application-inline-form .consent input{margin-top:5px}.application-inline-form button:disabled{opacity:.6;cursor:wait}
+
+
+/* Sichtbarer Aufrufszähler auf einzelnen Stellenanzeigen */
+.view-count{display:inline-flex;align-items:center;gap:7px;margin:18px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--muted);font-size:13px;font-weight:700}
