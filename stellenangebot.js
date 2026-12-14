@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const app=initializeApp({apiKey:"AIzaSyCNlW--QdUQRqKOV1lvR88mZYzqYo_Vv8A",authDomain:"jobkompass-deutschland.firebaseapp.com",projectId:"jobkompass-deutschland",storageBucket:"jobkompass-deutschland.firebasestorage.app",messagingSenderId:"809458929333",appId:"1:809458929333:web:21413e223eaa521499f8fc"});
 const db=getFirestore(app),$=id=>document.getElementById(id);
@@ -18,6 +18,18 @@ async function load(){
   const snap=await getDoc(doc(db,"jobs",jobId));
   if(!snap.exists()||snap.data().status!=="published"){showError("Diese Anzeige ist nicht mehr verfügbar oder wurde noch nicht veröffentlicht.");return}
   job={id:snap.id,...snap.data()};
+  const viewCount=$("jobViewCount");
+  const viewKey="job-view-"+job.id;
+  const showViews=()=>{if(viewCount)viewCount.textContent="◉ "+(job.views||0)+" Aufrufe";};
+  showViews();
+  if(!sessionStorage.getItem(viewKey)){
+   sessionStorage.setItem(viewKey,"1");
+   try{
+    await updateDoc(doc(db,"jobs",job.id),{views:increment(1),updatedAt:serverTimestamp()});
+    job.views=(job.views||0)+1;
+    showViews();
+   }catch(viewError){console.warn("Aufruf konnte nicht gezählt werden",viewError);}
+  }
   const title=job.title||"Stellenangebot";
   document.title=title+" – JobKompass Deutschland";
   const description=(job.description||"").replace(/\s+/g," ").trim().slice(0,155)||"Details und Bewerbung zu diesem Stellenangebot auf JobKompass Deutschland.";
