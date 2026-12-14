@@ -8,6 +8,16 @@
   <meta name="description" content="Ausführliche Stellenbeschreibung auf JobKompass Deutschland.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://jobkompass-deutschland.web.app/">
+  <script>
+    (function () {
+      var parts = window.location.pathname.split("/").filter(Boolean);
+      if (parts.length === 2 && parts[0] === "stellenangebot" && parts[1]) {
+        var canonical = "https://jobkompass-deutschland.web.app/stellenangebot/" + encodeURIComponent(parts[1]);
+        var link = document.querySelector('link[rel="canonical"]');
+        if (link) link.href = canonical;
+      }
+    })();
+  </script>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css?v=20261211-1">
   <meta property="og:type" content="article">
