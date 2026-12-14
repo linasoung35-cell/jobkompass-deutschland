@@ -1,3 +1,4 @@
+// One-time re-notification after server-side SEO and canonical updates.
 // Authentication is keyless: GitHub Actions uses Workload Identity Federation, not service-account keys.
 const fs = require("node:fs");
 const crypto = require("node:crypto");
