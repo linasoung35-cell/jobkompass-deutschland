@@ -63,3 +63,6 @@ jobs:
           RUN_ID="$(gh run list --workflow firebase-hosting-deploy.yml --branch main --event workflow_dispatch --json databaseId --jq '.[0].databaseId')"
           test -n "$RUN_ID"
           gh run watch "$RUN_ID" --exit-status
+
+      - name: Verify service-account ownership with Google
+        run: node scripts/verify-google-site-ownership.cjs
