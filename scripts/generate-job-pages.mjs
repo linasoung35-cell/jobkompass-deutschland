@@ -80,6 +80,7 @@ for (const snap of orderedJobs) {
   const title = job.title || "Stellenangebot";
   const description = String(job.description || title);
   const summary = description.replace(/\s+/g, " ").trim().slice(0, 155);
+  const seoTitle = title.length > 31 ? title.slice(0, 31).replace(/\s+\S*$/, "").trim() + "…" : title;
   const datePosted = isoDate(job.createdAt);
   const meta = ["Lina Online Shop", job.location, job.type, job.workMode].filter(Boolean).map(esc).join(" · ");
   const paragraphs = description.split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
@@ -98,7 +99,7 @@ for (const snap of orderedJobs) {
   };
   if (/homeoffice|remote/i.test(job.workMode || "")) structured.jobLocationType = "TELECOMMUTE";
   let html = template;
-  html = html.replace(/<title>[\s\S]*?<\/title>/, "<title>" + esc(title) + " – JobKompass Deutschland</title>");
+  html = html.replace(/<title>[\\s\\S]*?<\\/title>/, "<title>" + esc(seoTitle) + " – JobKompass Deutschland</title>");
   html = html.replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(summary) + '">');
   html = html.replace(/<link rel="canonical" href="[^"]*">/, '<link rel="canonical" href="' + url + '">');
   html = html.replace(/<meta property="og:type" content="article">/, '<meta property="og:type" content="article">\n  <meta property="og:title" content="' + esc(title) + '">\n  <meta property="og:description" content="' + esc(summary) + '">\n  <meta property="og:url" content="' + url + '">');
