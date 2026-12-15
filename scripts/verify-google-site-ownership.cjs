@@ -7,7 +7,7 @@ async function main() {
   const marker = "google-site-verification-token-name.txt";
   if (!fs.existsSync(marker)) throw new Error("Verification token marker is missing.");
   const tokenFile = fs.readFileSync(marker, "utf8").trim();
-  if (!/^google[A-Za-z0-9]+\\.html$/.test(tokenFile) || !fs.existsSync(tokenFile)) {
+  if (!/^google[A-Za-z0-9]+[.]html$/.test(tokenFile) || !fs.existsSync(tokenFile)) {
     throw new Error("Verification token file is missing or has an invalid name.");
   }
 
