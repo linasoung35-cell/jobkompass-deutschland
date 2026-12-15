@@ -2,6 +2,21 @@ name: Deploy JobKompass to Firebase
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/**"
+      - "package.json"
+      - "package-lock.json"
+      - "firebase.json"
+      - "index.html"
+      - "stellenangebot.html"
+      - "robots.txt"
+      - "sitemap.xml"
+      - "style.css"
+      - "app.js"
+      - "stellenangebot.js"
 
 permissions:
   contents: read
@@ -39,3 +54,6 @@ jobs:
 
       - name: Deploy Hosting and Firestore rules
         run: firebase deploy --only hosting,firestore:rules --project jobkompass-deutschland --non-interactive
+
+      - name: Notify Google about every published job page
+        run: npm run notify:google-indexing
