@@ -119,8 +119,8 @@ async function main() {
   for (const job of published) {
     const url = `${BASE}/stellenangebot/${encodeURIComponent(job.id)}`;
     const hash = fingerprint(job);
-    if (previous[job.id]?.active && previous[job.id]?.hash === hash) {
-      next[job.id] = { hash, url, active: true };
+    if (previous[job.id]?.active && previous[job.id]?.hash === hash && previous[job.id]?.lastNotifiedAt) {
+      next[job.id] = previous[job.id];
       unchanged++;
       continue;
     }
@@ -130,7 +130,7 @@ async function main() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ url, type: "URL_UPDATED" })
       });
-      next[job.id] = { hash, url, active: true };
+      next[job.id] = { hash, url, active: true, lastNotifiedAt: new Date().toISOString() };
       updated++;
       console.log(`Google notified: URL_UPDATED ${url}`);
     } catch (error) {
