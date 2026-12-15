@@ -3,9 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build:seo": "node scripts/generate-job-pages.mjs"
+    "build:seo": "node scripts/generate-job-pages.mjs",
+    "notify:google-indexing": "node scripts/notify-google-indexing.mjs"
   },
   "dependencies": {
-    "firebase-admin": "^13.0.0"
+    "firebase-admin": "^13.0.0",
+    "google-auth-library": "^10.0.0"
   }
 }
