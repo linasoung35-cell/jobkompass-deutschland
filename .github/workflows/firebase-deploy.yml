@@ -6,6 +6,7 @@ on:
     branches:
       - main
     paths:
+      - ".github/workflows/firebase-deploy.yml"
       - "scripts/**"
       - "package.json"
       - "package-lock.json"
