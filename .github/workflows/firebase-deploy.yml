@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   deploy:
@@ -29,20 +30,17 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@v2
-        with:
-          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JOBKOMPASS_DEUTSCHLAND }}
-
-      - name: Show authenticated Google principal
-        run: |
-          echo "Authenticated Google account:"
-          gcloud auth list --filter=status:ACTIVE --format="value(account)"
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: "24"
+
+      - name: Authenticate with Google using GitHub OIDC
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/809458929333/locations/global/workloadIdentityPools/github-actions/providers/github
+          service_account: jobkompass-indexing@jobkompass-deutschland.iam.gserviceaccount.com
+          access_token_scopes: https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/indexing
 
       - name: Install build dependencies
         run: npm install --no-audit --no-fund
@@ -53,8 +51,8 @@ jobs:
       - name: Install Firebase CLI
         run: npm install --global firebase-tools
 
-      - name: Deploy Hosting and Firestore rules
-        run: firebase deploy --only hosting,firestore:rules --project jobkompass-deutschland --non-interactive
+      - name: Deploy Firebase Hosting
+        run: firebase deploy --only hosting --project jobkompass-deutschland --non-interactive
 
       - name: Notify Google about every published job page
         run: npm run notify:google-indexing
