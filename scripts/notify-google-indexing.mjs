@@ -1,3 +1,4 @@
+// Google Indexing API notification step for published JobPosting pages.
 import { readFile } from "node:fs/promises";
 import { GoogleAuth } from "google-auth-library";
 
