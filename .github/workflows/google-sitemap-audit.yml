@@ -1,0 +1,37 @@
+name: Audit Google Search Console sitemaps
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/audit-google-sitemaps.cjs"
+      - ".github/workflows/google-sitemap-audit.yml"
+  schedule:
+    - cron: "41 5 * * *"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Authenticate to Google with read-only Search Console access
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/809458929333/locations/global/workloadIdentityPools/github-actions/providers/github
+          service_account: jobkompass-indexing@jobkompass-deutschland.iam.gserviceaccount.com
+          access_token_scopes: https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/webmasters.readonly
+      - name: Install Google authentication library
+        run: npm install --no-save google-auth-library
+      - name: Read sitemap processing reports for all six properties
+        run: node scripts/audit-google-sitemaps.cjs
