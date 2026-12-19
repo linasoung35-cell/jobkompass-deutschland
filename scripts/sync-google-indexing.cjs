@@ -155,14 +155,22 @@ async function main() {
   const sitemapApiUrl = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(SITE)}/sitemaps/${encodeURIComponent(sitemapUrl)}`;
   try {
     let sitemapStatus;
+    let submittedNow = false;
     try {
       sitemapStatus = await googleFetch(sitemapApiUrl);
     } catch (error) {
       if (error.response?.status !== 404) throw error;
       console.log("Search Console has no registered sitemap record; submitting:", sitemapUrl);
       await googleFetch(sitemapApiUrl, { method: "PUT" });
+      submittedNow = true;
       sitemapStatus = await googleFetch(sitemapApiUrl);
       console.log("Search Console accepted sitemap submission.");
+    }
+    if (!submittedNow && process.env.FORCE_SITEMAP_SUBMIT === "true") {
+      console.log("Forcing one-time Search Console sitemap resubmission:", sitemapUrl);
+      await googleFetch(sitemapApiUrl, { method: "PUT" });
+      sitemapStatus = await googleFetch(sitemapApiUrl);
+      console.log("Search Console accepted the refreshed sitemap submission.");
     }
     console.log("Search Console sitemap processing report:", JSON.stringify({
       path: sitemapStatus.path,
