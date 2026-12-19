@@ -90,14 +90,14 @@ async function main() {
   try {
     let siteList = await googleFetch("https://www.googleapis.com/webmasters/v3/sites");
     let siteEntry = (siteList.siteEntry || []).find(entry =>
-      String(entry.siteUrl || "").replace(/\\/+$/, "") === BASE
+      String(entry.siteUrl || "").replace(/\/+$/, "") === BASE
     );
     if (!siteEntry) {
       console.log("Verified property is not in this account's Search Console site list; adding:", SITE);
       await googleFetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(SITE)}`, { method: "PUT" });
       siteList = await googleFetch("https://www.googleapis.com/webmasters/v3/sites");
       siteEntry = (siteList.siteEntry || []).find(entry =>
-        String(entry.siteUrl || "").replace(/\\/+$/, "") === BASE
+        String(entry.siteUrl || "").replace(/\/+$/, "") === BASE
       );
     }
     console.log("Search Console property access:", JSON.stringify(siteEntry || { siteUrl: SITE, status: "not visible to service account" }));
