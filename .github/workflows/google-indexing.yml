@@ -49,6 +49,7 @@ jobs:
       - name: Update sitemap and notify Google about changed JobPosting URLs
         env:
           TARGET_URL: ${{ inputs.target_url || (github.event_name == 'push' && github.event.head_commit.message == 'Trigger targeted Google re-notification for JobKompass listing' && 'https://jobkompass-deutschland.web.app/stellenangebot/1LGNTRyUmpp4NF4aENEg') || '' }}
+          FORCE_RENOTIFY: ${{ github.event_name == 'push' && github.event.head_commit.message == 'Trigger full Google re-notification for all JobKompass listings' && 'true' || 'false' }}
         run: node scripts/sync-google-indexing.cjs
 
       - name: Commit updated sitemap and indexing state
