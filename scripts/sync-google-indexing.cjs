@@ -84,6 +84,29 @@ async function main() {
     console.log("No Google Site Verification token marker found; skipping ownership verification.");
   }
 
+  // Ensure the verified service account can actually see the Search Console
+  // property. Site Verification ownership alone does not guarantee that the
+  // property has been added to this account's Search Console site list.
+  try {
+    let siteList = await googleFetch("https://www.googleapis.com/webmasters/v3/sites");
+    let siteEntry = (siteList.siteEntry || []).find(entry =>
+      String(entry.siteUrl || "").replace(/\\/+$/, "") === BASE
+    );
+    if (!siteEntry) {
+      console.log("Verified property is not in this account's Search Console site list; adding:", SITE);
+      await googleFetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(SITE)}`, { method: "PUT" });
+      siteList = await googleFetch("https://www.googleapis.com/webmasters/v3/sites");
+      siteEntry = (siteList.siteEntry || []).find(entry =>
+        String(entry.siteUrl || "").replace(/\\/+$/, "") === BASE
+      );
+    }
+    console.log("Search Console property access:", JSON.stringify(siteEntry || { siteUrl: SITE, status: "not visible to service account" }));
+  } catch (error) {
+    const status = error.response?.status || "unknown";
+    const detail = error.response?.data?.error?.message || error.message;
+    console.error(`Search Console property access check failed (HTTP ${status}): ${detail}`);
+  }
+
   const jobs = [];
   let pageToken = "";
   do {
@@ -165,7 +188,7 @@ async function main() {
       unchanged++;
       continue;
     }
-    if (process.env.FORCE_RENOTIFY !== "true" && previous[job.id]?.active && previous[job.id]?.hash === hash && previous[job.id]?.lastNotifiedAt) {
+    if (!targetId && process.env.FORCE_RENOTIFY !== "true" && previous[job.id]?.active && previous[job.id]?.hash === hash && previous[job.id]?.lastNotifiedAt) {
       next[job.id] = previous[job.id];
       unchanged++;
       continue;
