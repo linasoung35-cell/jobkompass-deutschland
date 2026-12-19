@@ -186,6 +186,7 @@ async function main() {
     const status = error.response?.status || "unknown";
     const detail = error.response?.data?.error?.message || error.message;
     console.error(`Search Console sitemap API check failed (HTTP ${status}): ${detail}`);
+    process.exitCode = 1;
   }
 
   let updated = 0, deleted = 0, unchanged = 0, failed = 0;
