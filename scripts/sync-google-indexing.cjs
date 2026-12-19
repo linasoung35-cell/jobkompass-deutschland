@@ -117,7 +117,7 @@ async function main() {
     const page = await googleFetch(url.toString());
     for (const doc of page.documents || []) {
       const id = doc.name.split("/").pop();
-      jobs.push({ id, title: field(doc,"title"), company: field(doc,"company"), location: field(doc,"location"), type: field(doc,"type"), workMode: field(doc,"workMode"), salary: field(doc,"salary"), description: field(doc,"description"), applyUrl: field(doc,"applyUrl"), status: field(doc,"status"), createdAt: field(doc,"createdAt"), updatedAt: field(doc,"updatedAt") });
+      jobs.push({ id, title: field(doc,"title"), company: field(doc,"company"), location: field(doc,"location"), type: field(doc,"type"), workMode: field(doc,"workMode"), salary: field(doc,"salary"), description: field(doc,"description"), applyUrl: field(doc,"applyUrl"), status: field(doc,"status"), createdAt: field(doc,"createdAt"), refreshedAt: field(doc,"refreshedAt"), updatedAt: field(doc,"updatedAt") });
     }
     pageToken = page.nextPageToken || "";
   } while (pageToken);
@@ -142,7 +142,7 @@ async function main() {
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     `  <url><loc>${BASE}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
     ...published.map(j => {
-      const lastmod = j.updatedAt || j.createdAt;
+      const lastmod = j.refreshedAt || j.createdAt;
       return `  <url><loc>${xmlEscape(`${BASE}/stellenangebot/${encodeURIComponent(j.id)}`)}</loc>${lastmod ? `<lastmod>${new Date(lastmod).toISOString().slice(0,10)}</lastmod>` : ""}<changefreq>weekly</changefreq><priority>0.8</priority></url>`;
     }),
     '</urlset>',
