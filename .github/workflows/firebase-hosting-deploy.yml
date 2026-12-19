@@ -54,3 +54,14 @@ jobs:
 
       - name: Deploy Firebase Hosting
         run: firebase deploy --only hosting --project jobkompass-deutschland
+
+      - name: Verify live sitemap response for browsers and Googlebot
+        shell: bash
+        run: |
+          set -euo pipefail
+          for AGENT in "Mozilla/5.0" "Googlebot"; do
+            echo "=== User-Agent: ${AGENT} ==="
+            curl --fail-with-body -sS -A "${AGENT}" -D /tmp/sitemap-headers.txt -o /tmp/sitemap.xml -w "HTTP_STATUS=%{http_code}\nCONTENT_TYPE=%{content_type}\nSIZE_BYTES=%{size_download}\n" "https://jobkompass-deutschland.web.app/sitemap.xml"
+            grep -iE '^(HTTP/|content-type:|content-encoding:|content-length:|cache-control:|location:)' /tmp/sitemap-headers.txt || true
+            python -c 'import xml.etree.ElementTree as E; r=E.parse("/tmp/sitemap.xml").getroot(); n={"s":"http://www.sitemaps.org/schemas/sitemap/0.9"}; u=r.findall("s:url",n); print("XML_PARSE=OK"); print("ROOT_TAG="+r.tag); print("URL_COUNT="+str(len(u))); print("TARGET_PRESENT="+str(any((x.findtext("s:loc",namespaces=n) or "").endswith("/1LGNTRyUmpp4NF4aENEg") for x in u)))'
+          done
