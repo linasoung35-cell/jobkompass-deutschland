@@ -189,6 +189,36 @@ async function main() {
     process.exitCode = 1;
   }
 
+  // Read Google's URL Inspection result for the primary listing so we can
+  // distinguish "notification accepted" from "crawled" and "indexed".
+  const inspectedUrl = `${BASE}/stellenangebot/1LGNTRyUmpp4NF4aENEg`;
+  try {
+    const inspection = await googleFetch("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect", {
+      method: "POST",
+      body: { inspectionUrl: inspectedUrl, siteUrl: SITE, languageCode: "de-DE" }
+    });
+    const result = inspection.inspectionResult || {};
+    const index = result.indexStatusResult || {};
+    console.log("Google URL Inspection:", JSON.stringify({
+      inspectedUrl,
+      verdict: index.verdict,
+      coverageState: index.coverageState,
+      robotsTxtState: index.robotsTxtState,
+      indexingState: index.indexingState,
+      pageFetchState: index.pageFetchState,
+      lastCrawlTime: index.lastCrawlTime,
+      googleCanonical: index.googleCanonical,
+      userCanonical: index.userCanonical,
+      referringUrls: index.referringUrls,
+      sitemap: index.sitemap
+    }));
+  } catch (error) {
+    const status = error.response?.status || "unknown";
+    const detail = error.response?.data?.error?.message || error.message;
+    console.error(`Google URL Inspection failed (HTTP ${status}): ${detail}`);
+    process.exitCode = 1;
+  }
+
   let updated = 0, deleted = 0, unchanged = 0, failed = 0;
   for (const job of published) {
     const url = `${BASE}/stellenangebot/${encodeURIComponent(job.id)}`;
