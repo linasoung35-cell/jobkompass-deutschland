@@ -123,9 +123,12 @@ if (!marker.test(indexHtml)) throw new Error("Static job-link markers are missin
 indexHtml = indexHtml.replace(marker, "<!-- SEO_JOB_LINKS_START -->\n        " + staticJobLinks.join("\n        ") + "\n        <!-- SEO_JOB_LINKS_END -->");
 await writeFile(indexPath, indexHtml, "utf8");
 
-const today = new Date().toISOString().slice(0, 10);
 const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  urls.map((url, i) => "  <url><loc>" + url + "</loc><lastmod>" + today + "</lastmod><changefreq>weekly</changefreq><priority>" + (i ? "0.8" : "1.0") + "</priority></url>").join("\n") +
+  urls.map((url, i) => {
+    const job = i ? orderedJobs[i - 1].data() : null;
+    const lastmod = isoDate(job?.refreshedAt || job?.createdAt);
+    return "  <url><loc>" + url + "</loc><lastmod>" + lastmod + "</lastmod><changefreq>weekly</changefreq><priority>" + (i ? "0.8" : "1.0") + "</priority></url>";
+  }).join("\n") +
   "\n</urlset>\n";
 if ((xml.match(/<loc>/g) || []).length !== jobsSnap.size + 1) throw new Error("Sitemap URL count does not match published jobs");
 for (const snap of orderedJobs) {
