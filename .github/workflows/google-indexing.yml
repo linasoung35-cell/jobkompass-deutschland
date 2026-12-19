@@ -1,3 +1,4 @@
+# Approved one-time full re-notification trigger for all published JobKompass listings.
 name: Sync published jobs with Google
 
 on:
