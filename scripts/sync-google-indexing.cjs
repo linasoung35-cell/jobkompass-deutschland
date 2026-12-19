@@ -135,7 +135,7 @@ async function main() {
       unchanged++;
       continue;
     }
-    if (previous[job.id]?.active && previous[job.id]?.hash === hash && previous[job.id]?.lastNotifiedAt) {
+    if (process.env.FORCE_RENOTIFY !== "true" && previous[job.id]?.active && previous[job.id]?.hash === hash && previous[job.id]?.lastNotifiedAt) {
       next[job.id] = previous[job.id];
       unchanged++;
       continue;
