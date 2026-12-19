@@ -27,7 +27,7 @@ function xmlEscape(value) {
   return String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&apos;");
 }
 async function main() {
-  const auth = new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform", "https://www.googleapis.com/auth/indexing", "https://www.googleapis.com/auth/siteverification"] });
+  const auth = new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform", "https://www.googleapis.com/auth/indexing", "https://www.googleapis.com/auth/siteverification", "https://www.googleapis.com/auth/webmasters"] });
   const client = await auth.getClient();
   const identity = await auth.getCredentials();
   console.log("Authenticated Google service account:", identity.client_email || "(email not exposed by ADC)");
@@ -125,6 +125,36 @@ async function main() {
     ''
   ].join("\n");
   fs.writeFileSync(SITEMAP_PATH, sitemap);
+
+  // Read Google's actual Search Console sitemap processing state. If the sitemap
+  // is missing from this verified property, submit it once through the API.
+  const sitemapUrl = `${BASE}/sitemap.xml`;
+  const sitemapApiUrl = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(SITE)}/sitemaps/${encodeURIComponent(sitemapUrl)}`;
+  try {
+    let sitemapStatus;
+    try {
+      sitemapStatus = await googleFetch(sitemapApiUrl);
+    } catch (error) {
+      if (error.response?.status !== 404) throw error;
+      console.log("Search Console has no registered sitemap record; submitting:", sitemapUrl);
+      await googleFetch(sitemapApiUrl, { method: "PUT" });
+      sitemapStatus = await googleFetch(sitemapApiUrl);
+      console.log("Search Console accepted sitemap submission.");
+    }
+    console.log("Search Console sitemap processing report:", JSON.stringify({
+      path: sitemapStatus.path,
+      isPending: sitemapStatus.isPending,
+      lastSubmitted: sitemapStatus.lastSubmitted,
+      lastDownloaded: sitemapStatus.lastDownloaded,
+      warnings: sitemapStatus.warnings,
+      errors: sitemapStatus.errors,
+      contents: sitemapStatus.contents
+    }));
+  } catch (error) {
+    const status = error.response?.status || "unknown";
+    const detail = error.response?.data?.error?.message || error.message;
+    console.error(`Search Console sitemap API check failed (HTTP ${status}): ${detail}`);
+  }
 
   let updated = 0, deleted = 0, unchanged = 0, failed = 0;
   for (const job of published) {
