@@ -1,4 +1,5 @@
 // One-time re-notification after server-side SEO and canonical updates.
+// A specific commit message can trigger a single sitemap resubmission and target URL notification.
 // Authentication is keyless: GitHub Actions uses Workload Identity Federation, not service-account keys.
 const fs = require("node:fs");
 const crypto = require("node:crypto");
