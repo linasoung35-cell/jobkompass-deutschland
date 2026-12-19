@@ -101,6 +101,17 @@ async function main() {
   const previous = fs.existsSync(STATE_PATH) ? JSON.parse(fs.readFileSync(STATE_PATH,"utf8")) : {};
   const next = {};
   const published = jobs.filter(j => j.status === "published");
+  const targetUrl = (process.env.TARGET_URL || "").trim();
+  let targetId = "";
+  if (targetUrl) {
+    const match = targetUrl.match(/^https:\/\/jobkompass-deutschland\.web\.app\/stellenangebot\/([^/?#]+)\/?$/);
+    if (!match) throw new Error("TARGET_URL must be an exact JobKompass listing URL.");
+    targetId = decodeURIComponent(match[1]);
+    if (!published.some(j => j.id === targetId)) {
+      throw new Error("TARGET_URL does not match a currently published JobKompass listing.");
+    }
+    console.log("Targeted re-notification mode: only", targetUrl);
+  }
   const urls = new Set(published.map(j => `${BASE}/stellenangebot/${encodeURIComponent(j.id)}`));
   const sitemap = [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -119,6 +130,11 @@ async function main() {
   for (const job of published) {
     const url = `${BASE}/stellenangebot/${encodeURIComponent(job.id)}`;
     const hash = fingerprint(job);
+    if (targetId && job.id !== targetId) {
+      next[job.id] = previous[job.id] || { hash, url, active: true };
+      unchanged++;
+      continue;
+    }
     if (previous[job.id]?.active && previous[job.id]?.hash === hash && previous[job.id]?.lastNotifiedAt) {
       next[job.id] = previous[job.id];
       unchanged++;
