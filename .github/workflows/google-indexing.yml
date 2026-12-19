@@ -10,6 +10,11 @@ on:
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
+    inputs:
+      target_url:
+        description: "Optional: notify Google about only this published JobKompass listing URL"
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -42,6 +47,8 @@ jobs:
         run: npm install --no-save google-auth-library
 
       - name: Update sitemap and notify Google about changed JobPosting URLs
+        env:
+          TARGET_URL: ${{ inputs.target_url }}
         run: node scripts/sync-google-indexing.cjs
 
       - name: Commit updated sitemap and indexing state
