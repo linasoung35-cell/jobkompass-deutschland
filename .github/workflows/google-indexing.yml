@@ -64,4 +64,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add sitemap.xml indexing-state.json
           git commit -m "Automatically sync published jobs with Google"
-          git push
+          # Other site-maintenance commits can land while Google is being checked.
+          # Rebase the generated sitemap/state onto the newest main before pushing.
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
