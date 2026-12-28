@@ -57,7 +57,10 @@ const template = await readFile(join(process.cwd(), "stellenangebot.html"), "utf
 const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[ch]));
-const isoDate = value => value?.toDate ? value.toDate().toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
+const isoDate = value => {
+  const date = value?.toDate ? value.toDate() : value ? new Date(value) : null;
+  return date && !Number.isNaN(date.getTime()) ? date.toISOString().slice(0, 10) : null;
+};
 const dateLabel = value => new Intl.DateTimeFormat("de-DE", { dateStyle: "long" }).format(new Date(value + "T12:00:00Z"));
 const employmentType = value => {
   const type = String(value || "").toLowerCase();
@@ -88,12 +91,12 @@ for (const snap of orderedJobs) {
   const content = "<h1>" + esc(title) + "</h1>" +
     (meta ? '<p class="job-meta">' + meta + "</p>" : "") +
     (job.salary ? '<p class="job-salary">' + esc(job.salary) + "</p>" : "") +
-    '<p class="job-date">Veröffentlicht am ' + esc(dateLabel(datePosted)) + "</p>" +
+    (datePosted ? '<p class="job-date">Veröffentlicht am ' + esc(dateLabel(datePosted)) + "</p>" : "") +
     "<h2>Aufgaben und Stellenbeschreibung</h2>" +
     paragraphs.map(p => "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>").join("\n");
   const structured = {
     "@context": "https://schema.org", "@type": "JobPosting",
-    title, description, datePosted, url,
+    title, description, ...(datePosted ? { datePosted } : {}), url,
     employmentType: employmentType(job.type),
     hiringOrganization: { "@type": "Organization", name: employer },
     applicantLocationRequirements: { "@type": "Country", name: "Deutschland" }
@@ -128,7 +131,7 @@ const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.s
   urls.map((url, i) => {
     const job = i ? orderedJobs[i - 1].data() : null;
     const lastmod = isoDate(job?.refreshedAt || job?.createdAt);
-    return "  <url><loc>" + url + "</loc><lastmod>" + lastmod + "</lastmod><changefreq>weekly</changefreq><priority>" + (i ? "0.8" : "1.0") + "</priority></url>";
+    return "  <url><loc>" + url + "</loc>" + (lastmod ? "<lastmod>" + lastmod + "</lastmod>" : "") + "<changefreq>weekly</changefreq><priority>" + (i ? "0.8" : "1.0") + "</priority></url>";
   }).join("\n") +
   "\n</urlset>\n";
 if ((xml.match(/<loc>/g) || []).length !== jobsSnap.size + 1) throw new Error("Sitemap URL count does not match published jobs");
