@@ -82,7 +82,7 @@ for (const snap of orderedJobs) {
   const summary = description.replace(/\s+/g, " ").trim().slice(0, 155);
   const seoTitle = title.length > 31 ? title.slice(0, 31).replace(/\s+\S*$/, "").trim() + "…" : title;
   const datePosted = isoDate(job.createdAt);
-  const meta = ["Lina Online Shop", job.location, job.type, job.workMode].filter(Boolean).map(esc).join(" · ");
+  const meta = ["JobKompass Deutschland", job.location, job.type, job.workMode].filter(Boolean).map(esc).join(" · ");
   const paragraphs = description.split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
   const content = "<h1>" + esc(title) + "</h1>" +
     (meta ? '<p class="job-meta">' + meta + "</p>" : "") +
@@ -94,7 +94,7 @@ for (const snap of orderedJobs) {
     "@context": "https://schema.org", "@type": "JobPosting",
     title, description, datePosted, url,
     employmentType: employmentType(job.type),
-    hiringOrganization: { "@type": "Organization", name: "Lina Online Shop" },
+    hiringOrganization: { "@type": "Organization", name: "JobKompass Deutschland" },
     applicantLocationRequirements: { "@type": "Country", name: "Deutschland" }
   };
   if (/homeoffice|remote/i.test(job.workMode || "")) structured.jobLocationType = "TELECOMMUTE";
