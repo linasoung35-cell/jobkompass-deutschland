@@ -231,6 +231,8 @@ async function main() {
   }
 
   let updated = 0, deleted = 0, unchanged = 0, failed = 0;
+  const retryIntervalMs = 24 * 60 * 60 * 1000;
+  const now = Date.now();
   for (const job of published) {
     const url = `${BASE}/stellenangebot/${encodeURIComponent(job.id)}`;
     const hash = fingerprint(job);
@@ -239,8 +241,12 @@ async function main() {
       unchanged++;
       continue;
     }
-    if (!targetId && process.env.FORCE_RENOTIFY !== "true" && previous[job.id]?.active && previous[job.id]?.hash === hash && previous[job.id]?.lastNotifiedAt) {
-      next[job.id] = previous[job.id];
+    const oldState = previous[job.id];
+    const lastNotifiedAt = oldState?.lastNotifiedAt ? Date.parse(oldState.lastNotifiedAt) : 0;
+    const retryDue = !Number.isFinite(lastNotifiedAt) || !lastNotifiedAt || now - lastNotifiedAt >= retryIntervalMs;
+    const unchangedContent = oldState?.active && oldState.hash === hash;
+    if (!targetId && process.env.FORCE_RENOTIFY !== "true" && unchangedContent && !retryDue) {
+      next[job.id] = oldState;
       unchanged++;
       continue;
     }
