@@ -277,7 +277,7 @@ async function main() {
     }
   }
   fs.writeFileSync(STATE_PATH, JSON.stringify(next,null,2) + "\n");
-  console.log(`Done. Published: ${published.length}; notified updated: ${updated}; notified deleted: ${deleted}; unchanged: ${unchanged}; failed: ${failed}.`);
+  console.log(`Done. Published: ${published.length}; notified updated: ${updated}; automatic URL_DELETED: disabled; unchanged: ${unchanged}; failed: ${failed}.`);
   if (failed > 0) process.exitCode = 1;
 }
 main().catch(error => { console.error(error); process.exit(1); });
