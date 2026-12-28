@@ -1,4 +1,5 @@
 # Approved one-time full re-notification trigger for all published JobKompass listings.
+# This run must only notify active URLs; automatic URL_DELETED notifications remain disabled.
 name: Sync published jobs with Google
 
 on:
