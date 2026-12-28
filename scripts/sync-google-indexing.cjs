@@ -167,8 +167,19 @@ async function main() {
       sitemapStatus = await googleFetch(sitemapApiUrl);
       console.log("Search Console accepted sitemap submission.");
     }
-    if (!submittedNow && process.env.FORCE_SITEMAP_SUBMIT === "true") {
-      console.log("Forcing one-time Search Console sitemap resubmission:", sitemapUrl);
+    const lastSubmittedMs = sitemapStatus.lastSubmitted
+      ? Date.parse(sitemapStatus.lastSubmitted)
+      : 0;
+    const sitemapStalled = sitemapStatus.isPending === true &&
+      !sitemapStatus.lastDownloaded &&
+      (!Number.isFinite(lastSubmittedMs) || lastSubmittedMs === 0 ||
+        Date.now() - lastSubmittedMs >= 7 * 24 * 60 * 60 * 1000);
+
+    if (!submittedNow && (process.env.FORCE_SITEMAP_SUBMIT === "true" || sitemapStalled)) {
+      const reason = sitemapStalled
+        ? "sitemap is still pending with no recorded download after at least 7 days"
+        : "one-time force flag";
+      console.log(`Resubmitting Search Console sitemap (${reason}):`, sitemapUrl);
       await googleFetch(sitemapApiUrl, { method: "PUT" });
       sitemapStatus = await googleFetch(sitemapApiUrl);
       console.log("Search Console accepted the refreshed sitemap submission.");
