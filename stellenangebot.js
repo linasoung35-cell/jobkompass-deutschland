@@ -18,6 +18,7 @@ async function load(){
   const snap=await getDoc(doc(db,"jobs",jobId));
   if(!snap.exists()||snap.data().status!=="published"){showError("Diese Anzeige ist nicht mehr verfügbar oder wurde noch nicht veröffentlicht.");return}
   job={id:snap.id,...snap.data()};
+  const employer=/lina online shop/i.test(String(job.company||""))?"JobKompass Deutschland":String(job.company||"JobKompass Deutschland");
   const viewCount=$("jobViewCount");
   const viewKey="job-view-"+job.id;
   const showViews=()=>{if(viewCount)viewCount.textContent="◉ "+(job.views||0)+" Aufrufe";};
@@ -41,10 +42,10 @@ async function load(){
   const ogTitle=document.createElement("meta");ogTitle.setAttribute("property","og:title");ogTitle.content=title;document.head.append(ogTitle);
   const ogDescription=document.createElement("meta");ogDescription.setAttribute("property","og:description");ogDescription.content=description;document.head.append(ogDescription);
   const ogUrl=document.createElement("meta");ogUrl.setAttribute("property","og:url");ogUrl.content=canonical;document.head.append(ogUrl);
-  const data={"@context":"https://schema.org","@type":"JobPosting","title":title,"description":job.description||title,"datePosted":job.createdAt?.toDate?job.createdAt.toDate().toISOString().slice(0,10):undefined,"employmentType":/freie Mitarbeit|freiberuf|selbstständig|selbststaendig|honorar/i.test([job.type,job.description].join(" "))?"CONTRACTOR":/teilzeit/i.test(job.type||"")?"PART_TIME":/vollzeit/i.test(job.type||"")?"FULL_TIME":/praktikum/i.test(job.type||"")?"INTERN":/befristet/i.test(job.type||"")?"TEMPORARY":"OTHER","hiringOrganization":{"@type":"Organization","name":"JobKompass Deutschland"},"jobLocationType":/homeoffice|remote/i.test(job.workMode||"")?"TELECOMMUTE":undefined,"applicantLocationRequirements":{"@type":"Country","name":"Deutschland"},"url":canonical};
+  const data={"@context":"https://schema.org","@type":"JobPosting","title":title,"description":job.description||title,"datePosted":job.createdAt?.toDate?job.createdAt.toDate().toISOString().slice(0,10):undefined,"employmentType":/freie Mitarbeit|freiberuf|selbstständig|selbststaendig|honorar/i.test([job.type,job.description].join(" "))?"CONTRACTOR":/teilzeit/i.test(job.type||"")?"PART_TIME":/vollzeit/i.test(job.type||"")?"FULL_TIME":/praktikum/i.test(job.type||"")?"INTERN":/befristet/i.test(job.type||"")?"TEMPORARY":"OTHER","hiringOrganization":{"@type":"Organization","name":employer},"jobLocationType":/homeoffice|remote/i.test(job.workMode||"")?"TELECOMMUTE":undefined,"applicantLocationRequirements":{"@type":"Country","name":"Deutschland"},"url":canonical};
   $("jobStructuredData").textContent=JSON.stringify(data);
   const heading=add("h1",title);content.replaceChildren(heading);
-  const meta=["JobKompass Deutschland",job.location,job.type,job.workMode].filter(Boolean).join(" · ");
+  const meta=[employer,job.location,job.type,job.workMode].filter(Boolean).join(" · ");
   if(meta)content.append(add("p",meta,"job-meta"));
   if(job.salary)content.append(add("p",job.salary,"job-salary"));
   if(job.createdAt?.toDate){content.append(add("p","Veröffentlicht am "+new Intl.DateTimeFormat("de-DE",{dateStyle:"long"}).format(job.createdAt.toDate()),"job-date"))}
