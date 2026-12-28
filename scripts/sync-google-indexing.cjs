@@ -230,7 +230,7 @@ async function main() {
     process.exitCode = 1;
   }
 
-  let updated = 0, deleted = 0, unchanged = 0, failed = 0;
+  let updated = 0, unchanged = 0, failed = 0;
   const retryIntervalMs = 24 * 60 * 60 * 1000;
   const now = Date.now();
   for (const job of published) {
@@ -266,18 +266,14 @@ async function main() {
       if (previous[job.id]) next[job.id] = previous[job.id];
     }
   }
+  // Missing from a temporary sitemap/API response is not proof a job was deleted.
+  // Never send URL_DELETED automatically; preserve prior active URLs for recovery.
   for (const [id, old] of Object.entries(previous)) {
-    if (old.active && !urls.has(old.url)) {
-      await googleFetch("https://indexing.googleapis.com/v3/urlNotifications:publish", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ url: old.url, type: "URL_DELETED" })
-      });
-      next[id] = { ...old, active: false };
-      deleted++;
-      console.log(`Google notified: URL_DELETED ${old.url}`);
-    } else if (!next[id] && !old.active) {
+    if (!next[id]) {
       next[id] = old;
+      if (old.active && old.url && !urls.has(old.url)) {
+        console.warn(`Preserving previously active URL without URL_DELETED: ${old.url}`);
+      }
     }
   }
   fs.writeFileSync(STATE_PATH, JSON.stringify(next,null,2) + "\n");
