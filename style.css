@@ -42,3 +42,15 @@
 
 /* Sichtbarer Aufrufszähler auf einzelnen Stellenanzeigen */
 .view-count{display:inline-flex;align-items:center;gap:7px;margin:18px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--muted);font-size:13px;font-weight:700}
+
+
+/* Mobile navigation: keep every menu item visible without clipping */
+@media(max-width:760px){
+ .site-header{height:auto;min-height:68px;padding-top:12px;padding-bottom:12px;align-items:center;gap:12px;flex-wrap:wrap}
+ .site-header nav{flex:1 1 100%;justify-content:flex-start;gap:8px 16px;flex-wrap:wrap}
+ .site-header nav a{font-size:12px;line-height:1.5}
+}
+@media(max-width:380px){
+ .site-header nav{gap:7px 12px}
+ .site-header nav a{font-size:11px}
+}
