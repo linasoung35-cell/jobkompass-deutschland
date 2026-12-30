@@ -18,7 +18,7 @@ function render(){
   const count=document.createElement("span"); count.className="view-count"; count.textContent="◉ "+(j.views||0)+" Aufrufe"; head.append(title,count);
   const meta=document.createElement("p"); meta.className="job-meta"; meta.textContent=[j.company,j.location,j.type,j.workMode].filter(Boolean).join(" · ");
   const date=document.createElement("p"); date.className="job-date"; const stamp=j.refreshedAt||j.createdAt; if(stamp?.toDate) date.textContent=(j.refreshedAt?"Aktualisiert am ":"Veröffentlicht am ")+new Intl.DateTimeFormat("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"}).format(stamp.toDate());
-  const desc=document.createElement("p"); desc.className="job-description"; desc.hidden=true; desc.textContent=j.description||"";
+  const summary=document.createElement("p"); summary.className="job-description"; const summaryText=String(j.description||"").replace(/\\s+/g," ").trim(); summary.textContent=summaryText.slice(0,200)+(summaryText.length>200?"…":"");\n  const desc=document.createElement("p"); desc.className="job-description-full"; desc.hidden=true; desc.textContent=j.description||"";
   const actions=document.createElement("div"); actions.className="job-actions";
   const more=document.createElement("button"); more.className="text-button"; more.textContent="Details anzeigen";
   more.onclick=async()=>{const open=desc.hidden;desc.hidden=!open;more.textContent=open?"Details schließen":"Details anzeigen";if(open&&!sessionStorage.getItem("job-view-"+j.id)){sessionStorage.setItem("job-view-"+j.id,"1");try{await updateDoc(doc(db,"jobs",j.id),{views:increment(1),updatedAt:serverTimestamp()});j.views=(j.views||0)+1;count.textContent="◉ "+j.views+" Aufrufe"}catch(e){console.warn("Zähler konnte nicht aktualisiert werden",e)}}};
@@ -56,7 +56,7 @@ function render(){
    finally{send.disabled=false}
   });
   actions.append(apply);
-  card.append(head,meta); if(date.textContent)card.append(date); if(j.salary){const salary=document.createElement("p");salary.className="job-salary";salary.textContent=j.salary;card.append(salary)} card.append(desc,actions,applicationForm);$("jobList").append(card);
+  card.append(head,meta); if(date.textContent)card.append(date); if(j.salary){const salary=document.createElement("p");salary.className="job-salary";salary.textContent=j.salary;card.append(salary)} card.append(summary,desc,actions,applicationForm);$("jobList").append(card);
  }
 }
 onAuthStateChanged(auth,u=>{isAdmin=Boolean(u&&u.email==="lina.soung38@gmail.com"&&u.emailVerified);if(jobs.length)render()});
