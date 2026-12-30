@@ -82,7 +82,7 @@ for (const snap of orderedJobs) {
   const id = snap.id;
   const url = baseUrl + "/stellenangebot/" + encodeURIComponent(id);
   const title = job.title || "Stellenangebot";
-  const employer = /lina online shop/i.test(String(job.company || "")) ? "JobKompass Deutschland" : String(job.company || "JobKompass Deutschland");
+  const employer = "JobKompass Deutschland";
   const description = String(job.description || title);
   const summary = description.replace(/\s+/g, " ").trim().slice(0, 155);
   const seoTitleBase = title.length > 27 ? title.slice(0, 27).replace(/\s+\S*$/, "").trim() + "…" : title;
