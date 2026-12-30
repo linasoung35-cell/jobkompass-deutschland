@@ -55,6 +55,35 @@ jobs:
           FORCE_SITEMAP_SUBMIT: ${{ github.event_name == 'push' && github.event.head_commit.message == 'Submit JobKompass sitemap and notify target' && 'true' || 'false' }}
         run: node scripts/sync-google-indexing.cjs
 
+      # The GITHUB_TOKEN commit below does not trigger other push workflows.
+      # Therefore build and publish the pre-rendered job pages in this same
+      # authenticated run, after the sitemap has been refreshed.
+      - name: Install build dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Generate server-rendered, indexable job pages
+        run: npm run build:seo
+
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools
+
+      - name: Deploy updated job pages and sitemap to Firebase Hosting
+        run: firebase deploy --only hosting --project jobkompass-deutschland --non-interactive
+
+      - name: Verify live job page contains server-rendered content and JobPosting data
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL="https://jobkompass-deutschland.web.app/stellenangebot/1LGNTRyUmpp4NF4aENEg"
+          curl --fail-with-body -sS "$URL" -o /tmp/jobkompass-job.html
+          grep -q '"@type":"JobPosting"' /tmp/jobkompass-job.html
+          grep -q '<h1>' /tmp/jobkompass-job.html
+          if grep -q 'Stellenangebot wird geladen' /tmp/jobkompass-job.html; then
+            echo "ERROR: Live job page still contains the JavaScript loading placeholder."
+            exit 1
+          fi
+          echo "OK: Live HTML contains server-rendered job content and JobPosting JSON-LD."
+
       - name: Commit updated sitemap and indexing state
         run: |
           if git diff --quiet -- sitemap.xml indexing-state.json; then
