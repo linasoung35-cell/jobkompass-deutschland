@@ -9,8 +9,11 @@ function render(){
  const term=($("keyword")?.value||"").trim().toLocaleLowerCase("de");
  const place=($("place")?.value||"").trim().toLocaleLowerCase("de");
  const found=jobs.filter(j=>[j.title,j.company,j.description,j.location,j.type,j.workMode].join(" ").toLocaleLowerCase("de").includes(term)&&(!place||(j.location||"").toLocaleLowerCase("de").includes(place)||place==="deutschlandweit"));
- $("resultCount").textContent=found.length+" Stellenangebot"+(found.length===1?"":"e");
- $("emptyState").hidden=found.length>0; $("jobList").replaceChildren();
+ const hasFilter=Boolean(term||place);
+ const staticCount=document.querySelectorAll(".seo-job-link").length;
+ const visibleCount=found.length || (!hasFilter ? staticCount : 0);
+ $("resultCount").textContent=visibleCount+" Stellenangebot"+(visibleCount===1?"":"e");
+ $("emptyState").hidden=found.length>0 || (!hasFilter && staticCount>0); $("jobList").replaceChildren();
  for(const j of found){
   const card=document.createElement("article"); card.className="job-card";
   const head=document.createElement("div"); head.className="job-card-top";
