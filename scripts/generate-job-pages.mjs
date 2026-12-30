@@ -84,7 +84,8 @@ for (const snap of orderedJobs) {
   const employer = /lina online shop/i.test(String(job.company || "")) ? "JobKompass Deutschland" : String(job.company || "JobKompass Deutschland");
   const description = String(job.description || title);
   const summary = description.replace(/\s+/g, " ").trim().slice(0, 155);
-  const seoTitle = title.length > 31 ? title.slice(0, 31).replace(/\s+\S*$/, "").trim() + "…" : title;
+  const seoTitleBase = title.length > 27 ? title.slice(0, 27).replace(/\s+\S*$/, "").trim() + "…" : title;
+  const seoTitle = seoTitleBase + " · " + id.slice(-4);
   const datePosted = isoDate(job.createdAt);
   const meta = [employer, job.location, job.type, job.workMode].filter(Boolean).map(esc).join(" · ");
   const paragraphs = description.split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
