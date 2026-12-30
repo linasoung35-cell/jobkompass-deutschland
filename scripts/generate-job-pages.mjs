@@ -73,8 +73,9 @@ const employmentType = value => {
   return "OTHER";
 };
 const orderedJobs = [...jobsSnap.docs].sort((a, b) => (b.data().createdAt?.toMillis?.() || 0) - (a.data().createdAt?.toMillis?.() || 0));
-const urls = [baseUrl + "/"];
+const urls = [baseUrl + "/", baseUrl + "/stellenangebote"];
 const staticJobLinks = [];
+const overviewCards = [];
 
 for (const snap of orderedJobs) {
   const job = snap.data();
@@ -116,7 +117,42 @@ for (const snap of orderedJobs) {
   staticJobLinks.push('<article class="job-card seo-job-link"><h3><a href="' + esc(link) + '">' + esc(title) + '</a></h3>' +
     (meta ? '<p class="job-meta">' + meta + "</p>" : "") +
     '<p><a class="text-button" href="' + esc(link) + '">Stellenangebot öffnen</a></p></article>');
+  overviewCards.push('<article class="job-card"><h2><a href="' + esc(link) + '">' + esc(title) + '</a></h2>' +
+    (meta ? '<p class="job-meta">' + meta + '</p>' : '') +
+    '<p>' + esc(description.replace(/\s+/g, " ").trim().slice(0, 210)) + '</p>' +
+    '<p><a class="text-button" href="' + esc(link) + '">Stellenangebot vollständig ansehen →</a></p></article>');
 }
+
+const overviewHtml = `<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a43">
+  <title>Alle Stellenangebote | JobKompass Deutschland</title>
+  <meta name="description" content="Alle veröffentlichten Stellenangebote bei JobKompass Deutschland. Finde Jobs mit Titel, Beschäftigungsart, Arbeitsort und Kurzbeschreibung.">
+  <link rel="canonical" href="${baseUrl}/stellenangebote">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css?v=20261230-1">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="JobKompass Deutschland Startseite"><span class="brand-mark" aria-hidden="true">JK</span><span>JobKompass <strong>Deutschland</strong></span></a>
+    <nav aria-label="Hauptnavigation"><a href="./">Startseite</a><a href="./stellenangebote" aria-current="page">Alle Stellenangebote</a><a href="./admin.html">Admin</a></nav>
+  </header>
+  <main class="content-section">
+    <p class="eyebrow">JOBKOMPASS DEUTSCHLAND</p>
+    <h1>Alle veröffentlichten Stellenangebote</h1>
+    <p>Hier findest du alle derzeit im Portal geführten Stellenanzeigen. Jede Anzeige enthält die wichtigsten Angaben und führt direkt zur vollständigen Detailseite.</p>
+    <p class="result-count">${orderedJobs.length} Stellenangebot(e)</p>
+    <div class="job-list">${overviewCards.join("\n") || '<p>Aktuell sind keine Stellenangebote veröffentlicht.</p>'}</div>
+    <p><a class="text-button" href="./">← Zurück zur Startseite</a></p>
+  </main>
+  <footer class="site-footer"><a class="brand brand-footer" href="./"><span class="brand-mark">JK</span><span>JobKompass <strong>Deutschland</strong></span></a><p>© <span id="year"></span> JobKompass Deutschland</p></footer>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>`;
+await writeFile(join(process.cwd(), "stellenangebote.html"), overviewHtml, "utf8");
 
 for (const name of await readdir(outDir)) {
   if (/^[A-Za-z0-9_-]+\.html$/.test(name) && !jobsSnap.docs.some(doc => doc.id + ".html" === name)) await unlink(join(outDir, name));
@@ -130,12 +166,12 @@ await writeFile(indexPath, indexHtml, "utf8");
 
 const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map((url, i) => {
-    const job = i ? orderedJobs[i - 1].data() : null;
+    const job = i > 1 ? orderedJobs[i - 2].data() : null;
     const lastmod = isoDate(job?.refreshedAt || job?.createdAt);
     return "  <url><loc>" + url + "</loc>" + (lastmod ? "<lastmod>" + lastmod + "</lastmod>" : "") + "<changefreq>weekly</changefreq><priority>" + (i ? "0.8" : "1.0") + "</priority></url>";
   }).join("\n") +
   "\n</urlset>\n";
-if ((xml.match(/<loc>/g) || []).length !== jobsSnap.size + 1) throw new Error("Sitemap URL count does not match published jobs");
+if ((xml.match(/<loc>/g) || []).length !== jobsSnap.size + 2) throw new Error("Sitemap URL count does not match published jobs");
 for (const snap of orderedJobs) {
   const page = await readFile(join(outDir, snap.id + ".html"), "utf8");
   const expectedCanonical = baseUrl + "/stellenangebot/" + encodeURIComponent(snap.id);
