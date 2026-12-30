@@ -19,7 +19,7 @@ function render(){
   const head=document.createElement("div"); head.className="job-card-top";
   const title=document.createElement("h3"); title.textContent=j.title||"Stellenangebot";
   const count=document.createElement("span"); count.className="view-count"; count.textContent="◉ "+(j.views||0)+" Aufrufe"; head.append(title,count);
-  const meta=document.createElement("p"); meta.className="job-meta"; meta.textContent=[j.company,j.location,j.type,j.workMode].filter(Boolean).join(" · ");
+  const meta=document.createElement("p"); meta.className="job-meta"; meta.textContent=["JobKompass Deutschland",j.location,j.type,j.workMode].filter(Boolean).join(" · ");
   const date=document.createElement("p"); date.className="job-date"; const stamp=j.refreshedAt||j.createdAt; if(stamp?.toDate) date.textContent=(j.refreshedAt?"Aktualisiert am ":"Veröffentlicht am ")+new Intl.DateTimeFormat("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"}).format(stamp.toDate());
   const summary=document.createElement("p"); summary.className="job-description"; const summaryText=String(j.description||"").trim(); summary.textContent=summaryText.slice(0,200)+(summaryText.length>200?"…":"");\n  const desc=document.createElement("p"); desc.className="job-description-full"; desc.hidden=true; desc.textContent=j.description||"";
   const actions=document.createElement("div"); actions.className="job-actions";
