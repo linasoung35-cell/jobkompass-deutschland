@@ -18,7 +18,7 @@ async function load(){
   const snap=await getDoc(doc(db,"jobs",jobId));
   if(!snap.exists()||snap.data().status!=="published"){showError("Diese Anzeige ist nicht mehr verfügbar oder wurde noch nicht veröffentlicht.");return}
   job={id:snap.id,...snap.data()};
-  const employer=/lina online shop/i.test(String(job.company||""))?"JobKompass Deutschland":String(job.company||"JobKompass Deutschland");
+  const employer="JobKompass Deutschland";
   const viewCount=$("jobViewCount");
   const viewKey="job-view-"+job.id;
   const showViews=()=>{if(viewCount)viewCount.textContent="◉ "+(job.views||0)+" Aufrufe";};
