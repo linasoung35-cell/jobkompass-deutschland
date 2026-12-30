@@ -22,7 +22,10 @@ function field(doc, key) {
 }
 function fingerprint(job) {
   const relevant = ["title","company","location","type","workMode","salary","description","applyUrl","status"];
-  return crypto.createHash("sha256").update(JSON.stringify(Object.fromEntries(relevant.map(k => [k, job[k] ?? ""])))).digest("hex");
+  return crypto.createHash("sha256").update(JSON.stringify({
+    seoTemplateVersion: "jobkompass-unique-title-v2",
+    data: Object.fromEntries(relevant.map(k => [k, job[k] ?? ""]))
+  })).digest("hex");
 }
 function xmlEscape(value) {
   return String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&apos;");
