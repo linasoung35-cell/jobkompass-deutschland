@@ -1,101 +1,48 @@
-# Approved one-time full re-notification trigger for all published JobKompass listings.
-# This run must only notify active URLs; automatic URL_DELETED notifications remain disabled.
-name: Sync published jobs with Google
+name: JobKompass sitemap and published job page check
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
-      - "scripts/sync-google-indexing.cjs"
       - ".github/workflows/google-indexing.yml"
+      - "sitemap.xml"
+      - "stellenangebot/**"
+      - "index.html"
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
-    inputs:
-      target_url:
-        description: "Optional: notify Google about only this published JobKompass listing URL"
-        required: false
-        type: string
 
 permissions:
-  contents: write
-  id-token: write
-
-concurrency:
-  group: google-job-indexing
-  cancel-in-progress: false
+  contents: read
 
 jobs:
-  sync:
+  check:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: "24"
-
-      - name: Authenticate with Google using GitHub OIDC
-        uses: google-github-actions/auth@v2
-        with:
-          workload_identity_provider: projects/809458929333/locations/global/workloadIdentityPools/github-actions/providers/github
-          service_account: jobkompass-indexing@jobkompass-deutschland.iam.gserviceaccount.com
-          access_token_scopes: https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/indexing,https://www.googleapis.com/auth/siteverification,https://www.googleapis.com/auth/webmasters
-
-      - name: Install Google authentication library
-        run: npm install --no-save google-auth-library
-
-      - name: Update sitemap and notify Google about changed JobPosting URLs
-        env:
-          TARGET_URL: ${{ inputs.target_url || (github.event_name == 'push' && (github.event.head_commit.message == 'Trigger targeted Google re-notification for JobKompass listing' || github.event.head_commit.message == 'Submit JobKompass sitemap and notify target') && 'https://jobkompass-deutschland.web.app/stellenangebot/1LGNTRyUmpp4NF4aENEg') || '' }}
-          FORCE_RENOTIFY: ${{ github.event_name == 'push' && github.event.head_commit.message == 'Trigger full Google re-notification for all JobKompass listings' && 'true' || 'false' }}
-          FORCE_SITEMAP_SUBMIT: ${{ github.event_name == 'push' && github.event.head_commit.message == 'Submit JobKompass sitemap and notify target' && 'true' || 'false' }}
-        run: node scripts/sync-google-indexing.cjs
-
-      # The GITHUB_TOKEN commit below does not trigger other push workflows.
-      # Therefore build and publish the pre-rendered job pages in this same
-      # authenticated run, after the sitemap has been refreshed.
-      - name: Install build dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Generate server-rendered, indexable job pages
-        run: npm run build:seo
-
-      - name: Install Firebase CLI
-        run: npm install --global firebase-tools
-
-      - name: Deploy updated job pages and sitemap to Firebase Hosting
-        run: firebase deploy --only hosting --project jobkompass-deutschland --non-interactive
-
-      - name: Verify live job page contains server-rendered content and JobPosting data
-        shell: bash
+          node-version: "22"
+      - name: Check live sitemap and published job pages without Google APIs
         run: |
-          set -euo pipefail
-          URL="https://jobkompass-deutschland.web.app/stellenangebot/1LGNTRyUmpp4NF4aENEg"
-          curl --fail-with-body -sS "$URL" -o /tmp/jobkompass-job.html
-          grep -q '"@type":"JobPosting"' /tmp/jobkompass-job.html
-          grep -q '<h1>' /tmp/jobkompass-job.html
-          if grep -q 'Stellenangebot wird geladen' /tmp/jobkompass-job.html; then
-            echo "ERROR: Live job page still contains the JavaScript loading placeholder."
-            exit 1
-          fi
-          echo "OK: Live HTML contains server-rendered job content and JobPosting JSON-LD."
-
-      - name: Commit updated sitemap and indexing state
-        run: |
-          if git diff --quiet -- sitemap.xml indexing-state.json index.html stellenangebot/; then
-            echo "No generated SEO or indexing-state changes."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- sitemap.xml indexing-state.json index.html stellenangebot/
-          git commit -m "Automatically sync published jobs with Google"
-          # Other site-maintenance commits can land while Google is being checked.
-          # Rebase the generated sitemap/state onto the newest main before pushing.
-          git fetch origin main
-          git rebase origin/main
-          git push origin HEAD:main
+          node --input-type=module <<'NODE'
+          const base = "https://jobkompass-deutschland.web.app";
+          const sitemapResponse = await fetch(base + "/sitemap.xml");
+          if (!sitemapResponse.ok) throw new Error("Sitemap HTTP " + sitemapResponse.status);
+          const xml = await sitemapResponse.text();
+          if (!xml.includes("<urlset") || !xml.includes("</urlset>")) throw new Error("Invalid sitemap URL set");
+          const urls = [...xml.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)]
+            .map(match => match[1].trim().replaceAll("&amp;", "&"))
+            .filter(url => url.startsWith(base + "/"));
+          if (!urls.length) throw new Error("No JobKompass URLs in live sitemap");
+          let checked = 0;
+          for (const url of urls) {
+            const response = await fetch(url, { redirect: "follow" });
+            if (!response.ok) throw new Error("Job page failed: " + url + " HTTP " + response.status);
+            const html = await response.text();
+            if (!html.includes("<html")) throw new Error("Non-HTML response: " + url);
+            checked++;
+          }
+          console.log("API_FREE_CHECK: no Google authentication, Indexing API or Search Console API calls.");
+          console.log("Sitemap URLs: " + urls.length + "; pages checked: " + checked);
+          NODE
