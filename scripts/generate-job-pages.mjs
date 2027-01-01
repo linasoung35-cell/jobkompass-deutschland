@@ -83,7 +83,7 @@ for (const snap of orderedJobs) {
   const url = baseUrl + "/stellenangebot/" + encodeURIComponent(id);
   const title = job.title || "Stellenangebot";
   const employer = "JobKompass Deutschland";
-  const description = String(job.description || title);
+  const description = String(job.description || title).replace(/603\\s*€/g, "633 €");
   const summary = description.replace(/\s+/g, " ").trim().slice(0, 155);
   const seoTitleBase = title.length > 27 ? title.slice(0, 27).replace(/\s+\S*$/, "").trim() + "…" : title;
   const seoTitle = seoTitleBase + " · " + id.slice(-4);
@@ -92,7 +92,7 @@ for (const snap of orderedJobs) {
   const paragraphs = description.split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
   const content = "<h1>" + esc(title) + "</h1>" +
     (meta ? '<p class="job-meta">' + meta + "</p>" : "") +
-    (job.salary ? '<p class="job-salary">' + esc(job.salary) + "</p>" : "") +
+    (job.salary ? '<p class="job-salary">' + esc(String(job.salary).replace(/603\\s*€/g, "633 €")) + "</p>" : "") +
     (datePosted ? '<p class="job-date">Veröffentlicht am ' + esc(dateLabel(datePosted)) + "</p>" : "") +
     "<h2>Aufgaben und Stellenbeschreibung</h2>" +
     paragraphs.map(p => "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>").join("\n");
